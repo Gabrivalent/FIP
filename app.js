@@ -6,20 +6,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const quizzesContainer = document.getElementById("quizzes-container");
     const resetBtn = document.getElementById("reset-btn");
 
-    let completedDays = JSON.parse(localStorage.getItem("adventCompletedDays")) || [];
+    let completedDays = JSON.parse(localStorage.getItem("basketAdventCompleted")) || [];
 
-    function isDayUnlocked(day) {
+    function isDayUnlocked(item) {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get("test") === "1") {
             return true;
         }
 
         const now = new Date();
-        const currentMonth = now.getMonth();
+        const currentMonth = now.getMonth() + 1;
         const currentDay = now.getDate();
 
-        if (currentMonth === 11) {
-            return day <= currentDay;
+        if (currentMonth === 12) {
+            return item.month === 12 && item.day <= currentDay;
+        }
+
+        if (currentMonth === 1) {
+            if (item.month === 12) return true;
+            if (item.month === 1) return item.day <= currentDay;
         }
 
         return false;
@@ -31,16 +36,30 @@ document.addEventListener("DOMContentLoaded", () => {
             const box = document.createElement("div");
             box.classList.add("day-box");
 
-            const unlocked = isDayUnlocked(item.day);
+            const unlocked = isDayUnlocked(item);
 
             if (!unlocked) {
                 box.classList.add("locked");
-                box.title = `Disponibile dal ${item.day} Dicembre`;
-            } else if (completedDays.includes(item.day)) {
+                box.title = `Disponibile dal ${item.day} ${item.monthLabel}`;
+            } else if (completedDays.includes(item.id)) {
                 box.classList.add("completed");
             }
 
-            box.textContent = item.day;
+            const iconSpan = document.createElement("span");
+            iconSpan.classList.add("day-icon");
+            iconSpan.textContent = item.day === 25 || item.day === 6 ? "🎄" : "🏀";
+
+            const numSpan = document.createElement("span");
+            numSpan.classList.add("day-number");
+            numSpan.textContent = item.day;
+
+            const monthSpan = document.createElement("span");
+            monthSpan.classList.add("day-month");
+            monthSpan.textContent = item.monthLabel;
+
+            box.appendChild(iconSpan);
+            box.appendChild(numSpan);
+            box.appendChild(monthSpan);
 
             box.addEventListener("click", () => {
                 if (!unlocked) {
@@ -57,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openDayModal(dayData) {
-        modalTitle.textContent = `Casella del ${dayData.day} Dicembre`;
+        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel}`;
         quizzesContainer.innerHTML = "";
 
         let answeredCount = 0;
@@ -68,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const questionEl = document.createElement("div");
             questionEl.classList.add("quiz-question");
-            questionEl.textContent = `${qIndex + 1}. ${quiz.question}`;
+            questionEl.textContent = `Tiro ${qIndex + 1}: ${quiz.question}`;
             quizBlock.appendChild(questionEl);
 
             const optionsList = document.createElement("div");
@@ -92,19 +111,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (isCorrect) {
                         btn.classList.add("correct");
                         feedbackBox.classList.add("success");
-                        feedbackBox.innerHTML = `<strong>Esatto!</strong> ${quiz.explanation}`;
+                        feedbackBox.innerHTML = `<strong>Canestro!</strong> ${quiz.explanation}`;
                     } else {
                         btn.classList.add("wrong");
                         allButtons[quiz.correctIndex].classList.add("correct");
                         feedbackBox.classList.add("error");
-                        feedbackBox.innerHTML = `<strong>Risposta errata.</strong> La soluzione corretta è: <em>${quiz.options[quiz.correctIndex]}</em>.<br><br><strong>Spiegazione:</strong> ${quiz.explanation}`;
+                        feedbackBox.innerHTML = `<strong>Ferro!</strong> La soluzione corretta è: <em>${quiz.options[quiz.correctIndex]}</em>.<br><br><strong>Spiegazione:</strong> ${quiz.explanation}`;
                     }
 
                     feedbackBox.style.display = "block";
                     answeredCount++;
 
                     if (answeredCount === dayData.quizzes.length) {
-                        markDayAsCompleted(dayData.day);
+                        markDayAsCompleted(dayData.id);
                     }
                 });
 
@@ -119,10 +138,10 @@ document.addEventListener("DOMContentLoaded", () => {
         quizModal.classList.remove("hidden");
     }
 
-    function markDayAsCompleted(day) {
-        if (!completedDays.includes(day)) {
-            completedDays.push(day);
-            localStorage.setItem("adventCompletedDays", JSON.stringify(completedDays));
+    function markDayAsCompleted(dayId) {
+        if (!completedDays.includes(dayId)) {
+            completedDays.push(dayId);
+            localStorage.setItem("basketAdventCompleted", JSON.stringify(completedDays));
             renderCalendar();
         }
     }
@@ -140,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resetBtn.addEventListener("click", () => {
         if (confirm("Vuoi davvero azzerare tutte le caselle completate?")) {
             completedDays = [];
-            localStorage.removeItem("adventCompletedDays");
+            localStorage.removeItem("basketAdventCompleted");
             renderCalendar();
         }
     });
