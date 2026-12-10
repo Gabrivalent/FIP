@@ -32,13 +32,14 @@
 
     <!-- Schermata principale del Calendario -->
     <div id="app-screen" class="app-screen hidden">
+        <div class="top-bar">
+            <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
+        </div>
+
         <header>
             <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
             <h1>Calendario del Basket Natalizio</h1>
             <p>Tessera attiva: <strong id="header-tessera-label"></strong> • Ogni risposta esatta vale 10 punti!</p>
-            <div class="header-actions">
-                <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
-            </div>
         </header>
 
         <main class="main-layout">
@@ -46,13 +47,23 @@
                 <div id="calendar-grid" class="calendar-grid"></div>
             </section>
 
-            <aside class="ranking-panel">
-                <h2>🏆 Classifica</h2>
-                <p class="ranking-subtitle">10 punti per ogni canestro</p>
-                <div class="ranking-list-container">
-                    <ul id="ranking-list" class="ranking-list"></ul>
-                </div>
-            </aside>
+            <div class="side-panels">
+                <aside class="ranking-panel">
+                    <h2>🏆 Classifica</h2>
+                    <p class="ranking-subtitle">10 punti per ogni canestro</p>
+                    <div class="ranking-list-container">
+                        <ul id="ranking-list" class="ranking-list"></ul>
+                    </div>
+                </aside>
+
+                <aside class="ranking-panel wrong-stats-panel">
+                    <h2>❌ Le più sbagliate</h2>
+                    <p class="ranking-subtitle">Domande con più errori dei partecipanti</p>
+                    <div class="ranking-list-container">
+                        <ul id="most-wrong-list" class="wrong-list"></ul>
+                    </div>
+                </aside>
+            </div>
         </main>
     </div>
 
