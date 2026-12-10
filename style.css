@@ -88,17 +88,37 @@ body {
     font-size: 1.05rem;
     text-align: center;
     font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     outline: none;
 }
 
 .login-form input::placeholder {
     color: rgba(255, 255, 255, 0.45);
     font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .login-form input:focus {
     border-color: var(--gold);
     background: rgba(255, 255, 255, 0.16);
+}
+
+.login-form input.input-error {
+    border-color: #ff6b6b;
+    background: rgba(181, 43, 39, 0.2);
+}
+
+.login-error {
+    background: rgba(181, 43, 39, 0.35);
+    border: 1px solid #ff6b6b;
+    color: #ffd6d6;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: center;
 }
 
 .primary-btn {
