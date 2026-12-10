@@ -1,6 +1,5 @@
-// INCOLLA QUI I TUOI DATI PRESI DA SUPABASE (Project Settings -> API)
-const SUPABASE_URL = "INSERISCI_QUI_IL_TUO_PROJECT_URL";
-const SUPABASE_ANON_KEY = "INSERISCI_QUI_LA_TUA_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://gxrqomxrlkqsdrnasytd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_0To814uu4QTKCD_gCsq0Hg_kSYK6VzQ";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -41,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) {
             console.error("Errore lettura tessera:", error);
-            alert("Errore di connessione al database. Controlla URL e Key di Supabase.");
+            alert("Errore di connessione al database. Verifica che la tabella 'classifica_basket' sia stata creata su Supabase.");
             return null;
         }
 
