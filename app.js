@@ -6,15 +6,112 @@ document.addEventListener("DOMContentLoaded", () => {
     const quizzesContainer = document.getElementById("quizzes-container");
     const resetBtn = document.getElementById("reset-btn");
 
-    let completedDays = JSON.parse(localStorage.getItem("basketAdventCompleted")) || [];
+    const tesseraForm = document.getElementById("tessera-form");
+    const tesseraInput = document.getElementById("tessera-input");
+    const activePlayerBanner = document.getElementById("active-player-banner");
+    const activeTesseraLabel = document.getElementById("active-tessera-label");
+    const rankingList = document.getElementById("ranking-list");
+
+    const STORAGE_KEY = "basketAdventPlayers";
+    const ACTIVE_USER_KEY = "basketAdventActiveTessera";
+
+    // Struttura salvata: { "012345": { points: 20, answeredQuizzes: { "24-12_0": true, "24-12_1": false }, completedDays: ["24-12"] } }
+    let playersData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
 
     // Tutte le caselle sbloccate temporaneamente per il test
     function isDayUnlocked(item) {
         return true;
     }
 
+    function savePlayersData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(playersData));
+    }
+
+    function setActiveTessera(tessera) {
+        const cleanTessera = tessera.trim().toUpperCase();
+        if (!cleanTessera) return;
+
+        activeTessera = cleanTessera;
+        localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
+
+        if (!playersData[activeTessera]) {
+            playersData[activeTessera] = {
+                points: 0,
+                answeredQuizzes: {},
+                completedDays: []
+            };
+            savePlayersData();
+        }
+
+        activeTesseraLabel.textContent = `Tessera #${activeTessera}`;
+        activePlayerBanner.classList.remove("hidden");
+        renderCalendar();
+        renderRanking();
+    }
+
+    tesseraForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!tesseraInput.value.trim()) return;
+        setActiveTessera(tesseraInput.value);
+        tesseraInput.value = "";
+    });
+
+    function renderRanking() {
+        rankingList.innerHTML = "";
+        const entries = Object.entries(playersData);
+
+        if (entries.length === 0) {
+            const emptyLi = document.createElement("li");
+            emptyLi.classList.add("ranking-empty");
+            emptyLi.textContent = "Nessuna tessera registrata. Inserisci la tua qui sopra per iniziare!";
+            rankingList.appendChild(emptyLi);
+            return;
+        }
+
+        // Ordina dal punteggio più alto al più basso
+        entries.sort((a, b) => b[1].points - a[1].points);
+
+        entries.forEach(([tessera, data], index) => {
+            const li = document.createElement("li");
+            li.classList.add("ranking-item");
+            if (tessera === activeTessera) {
+                li.classList.add("active-user");
+            }
+
+            const leftDiv = document.createElement("div");
+            leftDiv.classList.add("ranking-left");
+
+            const posSpan = document.createElement("span");
+            posSpan.classList.add("rank-pos");
+            posSpan.textContent = index + 1;
+
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = `Tessera #${tessera}`;
+
+            leftDiv.appendChild(posSpan);
+            leftDiv.appendChild(nameSpan);
+
+            const pointsSpan = document.createElement("span");
+            pointsSpan.classList.add("ranking-points");
+            pointsSpan.textContent = `${data.points} pt`;
+
+            li.appendChild(leftDiv);
+            li.appendChild(pointsSpan);
+
+            // Cliccando su una riga della classifica la si può selezionare rapidamente
+            li.addEventListener("click", () => {
+                setActiveTessera(tessera);
+            });
+
+            rankingList.appendChild(li);
+        });
+    }
+
     function renderCalendar() {
         calendarGrid.innerHTML = "";
+        const currentPlayer = activeTessera ? playersData[activeTessera] : null;
+
         adventData.forEach((item) => {
             const box = document.createElement("div");
             box.classList.add("day-box");
@@ -24,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!unlocked) {
                 box.classList.add("locked");
                 box.title = `Disponibile dal ${item.day} ${item.monthLabel}`;
-            } else if (completedDays.includes(item.id)) {
+            } else if (currentPlayer && currentPlayer.completedDays.includes(item.id)) {
                 box.classList.add("completed");
             }
 
@@ -51,6 +148,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     box.classList.add("shake");
                     return;
                 }
+
+                if (!activeTessera) {
+                    alert("Inserisci prima il tuo numero di tessera nel riquadro a fianco per registrare i punti!");
+                    tesseraInput.focus();
+                    return;
+                }
+
                 openDayModal(item);
             });
 
@@ -59,12 +163,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openDayModal(dayData) {
-        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel}`;
+        const player = playersData[activeTessera];
+        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel} (Tessera #${activeTessera})`;
         quizzesContainer.innerHTML = "";
 
-        let answeredCount = 0;
-
         dayData.quizzes.forEach((quiz, qIndex) => {
+            const quizKey = `${dayData.id}_${qIndex}`;
+            const alreadyAnswered = player.answeredQuizzes.hasOwnProperty(quizKey);
+            const savedChoice = player.answeredQuizzes[quizKey];
+
             const quizBlock = document.createElement("div");
             quizBlock.classList.add("quiz-block");
 
@@ -80,34 +187,52 @@ document.addEventListener("DOMContentLoaded", () => {
             feedbackBox.classList.add("feedback-box");
             feedbackBox.style.display = "none";
 
+            function showFeedback(selectedIndex) {
+                const allButtons = optionsList.querySelectorAll(".option-btn");
+                allButtons.forEach(b => b.disabled = true);
+
+                const isCorrect = selectedIndex === quiz.correctIndex;
+
+                if (isCorrect) {
+                    allButtons[selectedIndex].classList.add("correct");
+                    feedbackBox.classList.add("success");
+                    feedbackBox.innerHTML = `<strong>Canestro! (+10 punti)</strong> ${quiz.explanation}`;
+                } else {
+                    allButtons[selectedIndex].classList.add("wrong");
+                    allButtons[quiz.correctIndex].classList.add("correct");
+                    feedbackBox.classList.add("error");
+                    feedbackBox.innerHTML = `<strong>Ferro! (0 punti)</strong> La soluzione corretta è: <em>${quiz.options[quiz.correctIndex]}</em>.<br><br><strong>Spiegazione:</strong> ${quiz.explanation}`;
+                }
+
+                feedbackBox.style.display = "block";
+            }
+
             quiz.options.forEach((optionText, optIndex) => {
                 const btn = document.createElement("button");
                 btn.classList.add("option-btn");
                 btn.textContent = optionText;
 
                 btn.addEventListener("click", () => {
-                    const allButtons = optionsList.querySelectorAll(".option-btn");
-                    allButtons.forEach(b => b.disabled = true);
+                    if (player.answeredQuizzes.hasOwnProperty(quizKey)) return;
 
-                    const isCorrect = optIndex === quiz.correctIndex;
-
-                    if (isCorrect) {
-                        btn.classList.add("correct");
-                        feedbackBox.classList.add("success");
-                        feedbackBox.innerHTML = `<strong>Canestro!</strong> ${quiz.explanation}`;
-                    } else {
-                        btn.classList.add("wrong");
-                        allButtons[quiz.correctIndex].classList.add("correct");
-                        feedbackBox.classList.add("error");
-                        feedbackBox.innerHTML = `<strong>Ferro!</strong> La soluzione corretta è: <em>${quiz.options[quiz.correctIndex]}</em>.<br><br><strong>Spiegazione:</strong> ${quiz.explanation}`;
+                    player.answeredQuizzes[quizKey] = optIndex;
+                    if (optIndex === quiz.correctIndex) {
+                        player.points += 10;
                     }
 
-                    feedbackBox.style.display = "block";
-                    answeredCount++;
+                    // Controlla se entrambi i quiz della giornata sono stati completati
+                    const allDayAnswered = dayData.quizzes.every((_, idx) =>
+                        player.answeredQuizzes.hasOwnProperty(`${dayData.id}_${idx}`)
+                    );
 
-                    if (answeredCount === dayData.quizzes.length) {
-                        markDayAsCompleted(dayData.id);
+                    if (allDayAnswered && !player.completedDays.includes(dayData.id)) {
+                        player.completedDays.push(dayData.id);
                     }
+
+                    savePlayersData();
+                    showFeedback(optIndex);
+                    renderCalendar();
+                    renderRanking();
                 });
 
                 optionsList.appendChild(btn);
@@ -116,17 +241,14 @@ document.addEventListener("DOMContentLoaded", () => {
             quizBlock.appendChild(optionsList);
             quizBlock.appendChild(feedbackBox);
             quizzesContainer.appendChild(quizBlock);
+
+            // Se questa tessera aveva già risposto a questo quiz, mostra subito l'esito bloccato
+            if (alreadyAnswered) {
+                showFeedback(savedChoice);
+            }
         });
 
         quizModal.classList.remove("hidden");
-    }
-
-    function markDayAsCompleted(dayId) {
-        if (!completedDays.includes(dayId)) {
-            completedDays.push(dayId);
-            localStorage.setItem("basketAdventCompleted", JSON.stringify(completedDays));
-            renderCalendar();
-        }
     }
 
     closeModalBtn.addEventListener("click", () => {
@@ -140,12 +262,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     resetBtn.addEventListener("click", () => {
-        if (confirm("Vuoi davvero azzerare tutte le caselle completate?")) {
-            completedDays = [];
-            localStorage.removeItem("basketAdventCompleted");
+        if (confirm("Vuoi davvero azzerare tutta la classifica e i progressi salvati su questo dispositivo?")) {
+            playersData = {};
+            activeTessera = "";
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ACTIVE_USER_KEY);
+            activePlayerBanner.classList.add("hidden");
             renderCalendar();
+            renderRanking();
         }
     });
 
+    if (activeTessera && playersData[activeTessera]) {
+        activeTesseraLabel.textContent = `Tessera #${activeTessera}`;
+        activePlayerBanner.classList.remove("hidden");
+    }
+
     renderCalendar();
+    renderRanking();
 });
