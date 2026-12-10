@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendario Basket Natalizio - Quiz</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Libreria ufficiale Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <!-- Schermata di Login iniziale -->
@@ -22,12 +24,12 @@
                     required
                     autocomplete="off"
                 >
-                <button type="submit" class="primary-btn">Entra nel Calendario</button>
+                <button type="submit" id="login-submit-btn" class="primary-btn">Entra nel Calendario</button>
             </form>
         </div>
     </div>
 
-    <!-- Schermata principale del Calendario (nascosta finché non si fa login) -->
+    <!-- Schermata principale del Calendario -->
     <div id="app-screen" class="app-screen hidden">
         <header>
             <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
@@ -35,7 +37,6 @@
             <p>Tessera attiva: <strong id="header-tessera-label"></strong> • Ogni risposta esatta vale 10 punti!</p>
             <div class="header-actions">
                 <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
-                <button id="reset-btn" class="secondary-btn">Azzera dati</button>
             </div>
         </header>
 
