@@ -1,12 +1,12 @@
 :root {
     --bg-court: #18231c;
-    --parquet-line: rgba(217, 138, 60, 0.08);
     --ball-orange: #d95d1e;
     --ball-orange-hover: #ee6c29;
     --ball-seam: #2b1408;
     --xmas-green: #1f6b43;
     --xmas-red: #b52b27;
-    --locked-bg: #2a332e;
+    --locked-bg: rgba(42, 51, 46, 0.88);
+    --panel-bg: rgba(20, 29, 23, 0.9);
     --gold: #f4c430;
     --text-light: #fdfdfd;
     --text-dark: #1c221e;
@@ -23,14 +23,12 @@
 body {
     background-color: var(--bg-court);
     background-image: 
-        radial-gradient(circle at 50% 0%, rgba(217, 93, 30, 0.18), transparent 60%),
-        repeating-linear-gradient(
-            90deg,
-            transparent,
-            transparent 48px,
-            var(--parquet-line) 48px,
-            var(--parquet-line) 50px
-        );
+        linear-gradient(rgba(16, 24, 19, 0.72), rgba(16, 24, 19, 0.82)),
+        url("sfondo.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--text-light);
     min-height: 100vh;
     padding: 24px 16px 40px;
@@ -41,8 +39,8 @@ body {
 
 header {
     text-align: center;
-    margin-bottom: 32px;
-    max-width: 700px;
+    margin-bottom: 30px;
+    max-width: 760px;
 }
 
 .badge {
@@ -62,19 +60,20 @@ header {
 header h1 {
     font-size: 2.1rem;
     color: var(--text-light);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     margin-bottom: 8px;
 }
 
 header p {
     font-size: 1rem;
-    color: #d5dfd9;
+    color: #e6eee9;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
     margin-bottom: 16px;
 }
 
 .secondary-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(244, 196, 48, 0.4);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(244, 196, 48, 0.5);
     color: var(--text-light);
     padding: 7px 16px;
     border-radius: 10px;
@@ -84,16 +83,31 @@ header p {
 }
 
 .secondary-btn:hover {
-    background: rgba(244, 196, 48, 0.15);
+    background: rgba(244, 196, 48, 0.2);
     border-color: var(--gold);
+}
+
+/* Layout a due colonne: Calendario + Ranking a fianco */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 24px;
+    width: 100%;
+    max-width: 1240px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
 }
 
 .calendar-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 16px;
     width: 100%;
-    max-width: 960px;
 }
 
 .day-box {
@@ -108,7 +122,7 @@ header p {
     align-items: center;
     color: var(--text-light);
     cursor: pointer;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
     transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
     user-select: none;
     position: relative;
@@ -127,18 +141,18 @@ header p {
 .day-box:hover:not(.locked) {
     transform: translateY(-4px);
     background: linear-gradient(145deg, var(--ball-orange-hover), #c94f16);
-    box-shadow: 0 10px 20px rgba(217, 93, 30, 0.35);
+    box-shadow: 0 10px 22px rgba(217, 93, 30, 0.45);
 }
 
 .day-number {
-    font-size: 2.1rem;
+    font-size: 2rem;
     font-weight: 800;
     line-height: 1;
     z-index: 1;
 }
 
 .day-month {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -157,14 +171,15 @@ header p {
 
 .day-box.locked {
     background: var(--locked-bg);
-    border-color: #4f5d55;
-    color: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(4px);
+    border-color: #5b6961;
+    color: rgba(255, 255, 255, 0.5);
     cursor: not-allowed;
-    box-shadow: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .day-box.locked .day-month {
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.4);
 }
 
 .day-box.locked::after {
@@ -206,6 +221,159 @@ header p {
     color: #9be8be;
 }
 
+/* Pannello Ranking Laterale */
+.ranking-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(6px);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.ranking-panel h2 {
+    color: var(--gold);
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+    text-align: center;
+}
+
+.ranking-subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #cfd9d3;
+    margin-bottom: 16px;
+}
+
+.tessera-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.tessera-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #4e5e54;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-light);
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.tessera-form input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.tessera-form input:focus {
+    border-color: var(--gold);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.primary-btn {
+    background: linear-gradient(145deg, var(--ball-orange), #b84712);
+    border: 1px solid var(--gold);
+    color: var(--text-light);
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: background 0.2s;
+}
+
+.primary-btn:hover {
+    background: linear-gradient(145deg, var(--ball-orange-hover), #c94f16);
+}
+
+.active-player-banner {
+    background: rgba(31, 107, 67, 0.35);
+    border: 1px solid #67c292;
+    color: #d8f8e6;
+    font-size: 0.86rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.active-player-banner.hidden {
+    display: none;
+}
+
+.ranking-list-container {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.ranking-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ranking-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.ranking-item:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.ranking-item.active-user {
+    border-color: var(--gold);
+    background: rgba(244, 196, 48, 0.14);
+}
+
+.ranking-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.rank-pos {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--gold);
+}
+
+.ranking-points {
+    font-weight: 800;
+    color: var(--gold);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+}
+
+.ranking-empty {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.88rem;
+    padding: 16px 8px;
+}
+
+/* Modale */
 .modal {
     position: fixed;
     inset: 0;
