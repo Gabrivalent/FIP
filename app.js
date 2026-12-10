@@ -6,25 +6,56 @@ document.addEventListener("DOMContentLoaded", () => {
     const quizzesContainer = document.getElementById("quizzes-container");
     const resetBtn = document.getElementById("reset-btn");
 
-    // Salva nello storage del browser quali giorni sono stati completati (entrambi i quiz risposti)
     let completedDays = JSON.parse(localStorage.getItem("adventCompletedDays")) || [];
 
-    // Genera le 24 caselle
+    function isDayUnlocked(day) {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("test") === "1") {
+            return true;
+        }
+
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentDay = now.getDate();
+
+        if (currentMonth === 11) {
+            return day <= currentDay;
+        }
+
+        return false;
+    }
+
     function renderCalendar() {
         calendarGrid.innerHTML = "";
         adventData.forEach((item) => {
             const box = document.createElement("div");
             box.classList.add("day-box");
-            if (completedDays.includes(item.day)) {
+
+            const unlocked = isDayUnlocked(item.day);
+
+            if (!unlocked) {
+                box.classList.add("locked");
+                box.title = `Disponibile dal ${item.day} Dicembre`;
+            } else if (completedDays.includes(item.day)) {
                 box.classList.add("completed");
             }
+
             box.textContent = item.day;
-            box.addEventListener("click", () => openDayModal(item));
+
+            box.addEventListener("click", () => {
+                if (!unlocked) {
+                    box.classList.remove("shake");
+                    void box.offsetWidth;
+                    box.classList.add("shake");
+                    return;
+                }
+                openDayModal(item);
+            });
+
             calendarGrid.appendChild(box);
         });
     }
 
-    // Apre il modale con i 2 quiz della casella selezionata
     function openDayModal(dayData) {
         modalTitle.textContent = `Casella del ${dayData.day} Dicembre`;
         quizzesContainer.innerHTML = "";
@@ -53,7 +84,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 btn.textContent = optionText;
 
                 btn.addEventListener("click", () => {
-                    // Disabilita tutti i bottoni di questo specifico quiz dopo la risposta
                     const allButtons = optionsList.querySelectorAll(".option-btn");
                     allButtons.forEach(b => b.disabled = true);
 
@@ -65,7 +95,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         feedbackBox.innerHTML = `<strong>Esatto!</strong> ${quiz.explanation}`;
                     } else {
                         btn.classList.add("wrong");
-                        // Evidenzia anche qual era la risposta corretta
                         allButtons[quiz.correctIndex].classList.add("correct");
                         feedbackBox.classList.add("error");
                         feedbackBox.innerHTML = `<strong>Risposta errata.</strong> La soluzione corretta è: <em>${quiz.options[quiz.correctIndex]}</em>.<br><br><strong>Spiegazione:</strong> ${quiz.explanation}`;
@@ -74,7 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     feedbackBox.style.display = "block";
                     answeredCount++;
 
-                    // Se entrambi i quiz della casella hanno ricevuto risposta, segna il giorno come completato
                     if (answeredCount === dayData.quizzes.length) {
                         markDayAsCompleted(dayData.day);
                     }
@@ -99,7 +127,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Chiusura modale
     closeModalBtn.addEventListener("click", () => {
         quizModal.classList.add("hidden");
     });
@@ -110,7 +137,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Reset progressi
     resetBtn.addEventListener("click", () => {
         if (confirm("Vuoi davvero azzerare tutte le caselle completate?")) {
             completedDays = [];
