@@ -1,7 +1,14 @@
+// INCOLLA QUI I TUOI DATI PRESI DA SUPABASE (Project Settings -> API)
+const SUPABASE_URL = "INSERISCI_QUI_IL_TUO_PROJECT_URL";
+const SUPABASE_ANON_KEY = "INSERISCI_QUI_LA_TUA_ANON_PUBLIC_KEY";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 document.addEventListener("DOMContentLoaded", () => {
     const loginScreen = document.getElementById("login-screen");
     const appScreen = document.getElementById("app-screen");
     const loginForm = document.getElementById("login-form");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
     const tesseraInput = document.getElementById("tessera-input");
     const headerTesseraLabel = document.getElementById("header-tessera-label");
     const logoutBtn = document.getElementById("logout-btn");
@@ -11,50 +18,130 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeModalBtn = document.getElementById("close-modal");
     const modalTitle = document.getElementById("modal-title");
     const quizzesContainer = document.getElementById("quizzes-container");
-    const resetBtn = document.getElementById("reset-btn");
     const rankingList = document.getElementById("ranking-list");
 
-    const STORAGE_KEY = "basketAdventPlayers";
     const ACTIVE_USER_KEY = "basketAdventActiveTessera";
 
-    let playersData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
     let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
+    let currentPlayer = null;
+    let allPlayersRanking = [];
 
     // Tutte le caselle sbloccate temporaneamente per il test
     function isDayUnlocked(item) {
         return true;
     }
 
-    function savePlayersData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(playersData));
+    // Carica o crea il profilo della tessera su Supabase
+    async function fetchOrCreatePlayer(tessera) {
+        const { data, error } = await supabaseClient
+            .from("classifica_basket")
+            .select("*")
+            .eq("tessera", tessera)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Errore lettura tessera:", error);
+            alert("Errore di connessione al database. Controlla URL e Key di Supabase.");
+            return null;
+        }
+
+        if (data) {
+            return {
+                tessera: data.tessera,
+                points: data.points || 0,
+                answeredQuizzes: data.answered_quizzes || {},
+                completedDays: data.completed_days || []
+            };
+        }
+
+        // Se la tessera non esiste ancora, la crea con 0 punti
+        const newPlayer = {
+            tessera: tessera,
+            points: 0,
+            answered_quizzes: {},
+            completed_days: []
+        };
+
+        const { error: insertError } = await supabaseClient
+            .from("classifica_basket")
+            .insert([newPlayer]);
+
+        if (insertError) {
+            console.error("Errore creazione tessera:", insertError);
+            alert("Impossibile registrare la tessera su Supabase.");
+            return null;
+        }
+
+        return {
+            tessera: newPlayer.tessera,
+            points: 0,
+            answeredQuizzes: {},
+            completedDays: []
+        };
     }
 
-    function enterApp(tessera) {
+    // Salva i progressi aggiornati su Supabase
+    async function syncPlayerToCloud() {
+        if (!currentPlayer) return;
+
+        const { error } = await supabaseClient
+            .from("classifica_basket")
+            .update({
+                points: currentPlayer.points,
+                answered_quizzes: currentPlayer.answeredQuizzes,
+                completed_days: currentPlayer.completedDays,
+                updated_at: new Date().toISOString()
+            })
+            .eq("tessera", currentPlayer.tessera);
+
+        if (error) {
+            console.error("Errore salvataggio punteggio:", error);
+        }
+    }
+
+    // Scarica tutta la classifica ordinata dal punteggio più alto
+    async function loadRankingFromCloud() {
+        const { data, error } = await supabaseClient
+            .from("classifica_basket")
+            .select("tessera, points")
+            .order("points", { ascending: false })
+            .order("updated_at", { ascending: true });
+
+        if (!error && data) {
+            allPlayersRanking = data;
+            renderRanking();
+        }
+    }
+
+    async function enterApp(tessera) {
         const cleanTessera = tessera.trim().toUpperCase();
         if (!cleanTessera) return;
 
-        activeTessera = cleanTessera;
-        localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "Accesso in corso...";
 
-        if (!playersData[activeTessera]) {
-            playersData[activeTessera] = {
-                points: 0,
-                answeredQuizzes: {},
-                completedDays: []
-            };
-            savePlayersData();
-        }
+        const player = await fetchOrCreatePlayer(cleanTessera);
+
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Entra nel Calendario";
+
+        if (!player) return;
+
+        activeTessera = cleanTessera;
+        currentPlayer = player;
+        localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
 
         headerTesseraLabel.textContent = `#${activeTessera}`;
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
 
         renderCalendar();
-        renderRanking();
+        await loadRankingFromCloud();
     }
 
     function exitApp() {
         activeTessera = "";
+        currentPlayer = null;
         localStorage.removeItem(ACTIVE_USER_KEY);
         tesseraInput.value = "";
         appScreen.classList.add("hidden");
@@ -72,14 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderRanking() {
         rankingList.innerHTML = "";
-        const entries = Object.entries(playersData);
 
-        entries.sort((a, b) => b[1].points - a[1].points);
-
-        entries.forEach(([tessera, data], index) => {
+        allPlayersRanking.forEach((row, index) => {
             const li = document.createElement("li");
             li.classList.add("ranking-item");
-            if (tessera === activeTessera) {
+            if (row.tessera === activeTessera) {
                 li.classList.add("active-user");
             }
 
@@ -91,14 +175,14 @@ document.addEventListener("DOMContentLoaded", () => {
             posSpan.textContent = index + 1;
 
             const nameSpan = document.createElement("span");
-            nameSpan.textContent = `Tessera #${tessera}`;
+            nameSpan.textContent = `Tessera #${row.tessera}`;
 
             leftDiv.appendChild(posSpan);
             leftDiv.appendChild(nameSpan);
 
             const pointsSpan = document.createElement("span");
             pointsSpan.classList.add("ranking-points");
-            pointsSpan.textContent = `${data.points} pt`;
+            pointsSpan.textContent = `${row.points} pt`;
 
             li.appendChild(leftDiv);
             li.appendChild(pointsSpan);
@@ -109,7 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderCalendar() {
         calendarGrid.innerHTML = "";
-        const currentPlayer = activeTessera ? playersData[activeTessera] : null;
 
         adventData.forEach((item) => {
             const box = document.createElement("div");
@@ -155,14 +238,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openDayModal(dayData) {
-        const player = playersData[activeTessera];
+        if (!currentPlayer) return;
+
         modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel}`;
         quizzesContainer.innerHTML = "";
 
         dayData.quizzes.forEach((quiz, qIndex) => {
             const quizKey = `${dayData.id}_${qIndex}`;
-            const alreadyAnswered = player.answeredQuizzes.hasOwnProperty(quizKey);
-            const savedChoice = player.answeredQuizzes[quizKey];
+            const alreadyAnswered = Object.prototype.hasOwnProperty.call(currentPlayer.answeredQuizzes, quizKey);
+            const savedChoice = currentPlayer.answeredQuizzes[quizKey];
 
             const quizBlock = document.createElement("div");
             quizBlock.classList.add("quiz-block");
@@ -204,26 +288,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 btn.classList.add("option-btn");
                 btn.textContent = optionText;
 
-                btn.addEventListener("click", () => {
-                    if (player.answeredQuizzes.hasOwnProperty(quizKey)) return;
+                btn.addEventListener("click", async () => {
+                    if (Object.prototype.hasOwnProperty.call(currentPlayer.answeredQuizzes, quizKey)) return;
 
-                    player.answeredQuizzes[quizKey] = optIndex;
+                    currentPlayer.answeredQuizzes[quizKey] = optIndex;
                     if (optIndex === quiz.correctIndex) {
-                        player.points += 10;
+                        currentPlayer.points += 10;
                     }
 
                     const allDayAnswered = dayData.quizzes.every((_, idx) =>
-                        player.answeredQuizzes.hasOwnProperty(`${dayData.id}_${idx}`)
+                        Object.prototype.hasOwnProperty.call(currentPlayer.answeredQuizzes, `${dayData.id}_${idx}`)
                     );
 
-                    if (allDayAnswered && !player.completedDays.includes(dayData.id)) {
-                        player.completedDays.push(dayData.id);
+                    if (allDayAnswered && !currentPlayer.completedDays.includes(dayData.id)) {
+                        currentPlayer.completedDays.push(dayData.id);
                     }
 
-                    savePlayersData();
                     showFeedback(optIndex);
                     renderCalendar();
-                    renderRanking();
+
+                    await syncPlayerToCloud();
+                    await loadRankingFromCloud();
                 });
 
                 optionsList.appendChild(btn);
@@ -251,16 +336,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    resetBtn.addEventListener("click", () => {
-        if (confirm("Vuoi davvero azzerare tutta la classifica e i progressi salvati?")) {
-            playersData = {};
-            localStorage.removeItem(STORAGE_KEY);
-            exitApp();
-        }
-    });
-
-    // Se l'utente era già entrato in precedenza, riprende direttamente la sua sessione
-    if (activeTessera && playersData[activeTessera]) {
+    // Riprende la sessione se l'utente aveva già inserito la tessera
+    if (activeTessera) {
         enterApp(activeTessera);
     }
 });
