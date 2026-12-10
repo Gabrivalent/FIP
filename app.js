@@ -1,21 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginForm = document.getElementById("login-form");
+    const tesseraInput = document.getElementById("tessera-input");
+    const headerTesseraLabel = document.getElementById("header-tessera-label");
+    const logoutBtn = document.getElementById("logout-btn");
+
     const calendarGrid = document.getElementById("calendar-grid");
     const quizModal = document.getElementById("quiz-modal");
     const closeModalBtn = document.getElementById("close-modal");
     const modalTitle = document.getElementById("modal-title");
     const quizzesContainer = document.getElementById("quizzes-container");
     const resetBtn = document.getElementById("reset-btn");
-
-    const tesseraForm = document.getElementById("tessera-form");
-    const tesseraInput = document.getElementById("tessera-input");
-    const activePlayerBanner = document.getElementById("active-player-banner");
-    const activeTesseraLabel = document.getElementById("active-tessera-label");
     const rankingList = document.getElementById("ranking-list");
 
     const STORAGE_KEY = "basketAdventPlayers";
     const ACTIVE_USER_KEY = "basketAdventActiveTessera";
 
-    // Struttura salvata: { "012345": { points: 20, answeredQuizzes: { "24-12_0": true, "24-12_1": false }, completedDays: ["24-12"] } }
     let playersData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
     let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
 
@@ -28,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(playersData));
     }
 
-    function setActiveTessera(tessera) {
+    function enterApp(tessera) {
         const cleanTessera = tessera.trim().toUpperCase();
         if (!cleanTessera) return;
 
@@ -44,32 +45,35 @@ document.addEventListener("DOMContentLoaded", () => {
             savePlayersData();
         }
 
-        activeTesseraLabel.textContent = `Tessera #${activeTessera}`;
-        activePlayerBanner.classList.remove("hidden");
+        headerTesseraLabel.textContent = `#${activeTessera}`;
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
         renderCalendar();
         renderRanking();
     }
 
-    tesseraForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!tesseraInput.value.trim()) return;
-        setActiveTessera(tesseraInput.value);
+    function exitApp() {
+        activeTessera = "";
+        localStorage.removeItem(ACTIVE_USER_KEY);
         tesseraInput.value = "";
+        appScreen.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        enterApp(tesseraInput.value);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+        exitApp();
     });
 
     function renderRanking() {
         rankingList.innerHTML = "";
         const entries = Object.entries(playersData);
 
-        if (entries.length === 0) {
-            const emptyLi = document.createElement("li");
-            emptyLi.classList.add("ranking-empty");
-            emptyLi.textContent = "Nessuna tessera registrata. Inserisci la tua qui sopra per iniziare!";
-            rankingList.appendChild(emptyLi);
-            return;
-        }
-
-        // Ordina dal punteggio più alto al più basso
         entries.sort((a, b) => b[1].points - a[1].points);
 
         entries.forEach(([tessera, data], index) => {
@@ -98,11 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             li.appendChild(leftDiv);
             li.appendChild(pointsSpan);
-
-            // Cliccando su una riga della classifica la si può selezionare rapidamente
-            li.addEventListener("click", () => {
-                setActiveTessera(tessera);
-            });
 
             rankingList.appendChild(li);
         });
@@ -148,13 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     box.classList.add("shake");
                     return;
                 }
-
-                if (!activeTessera) {
-                    alert("Inserisci prima il tuo numero di tessera nel riquadro a fianco per registrare i punti!");
-                    tesseraInput.focus();
-                    return;
-                }
-
                 openDayModal(item);
             });
 
@@ -164,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openDayModal(dayData) {
         const player = playersData[activeTessera];
-        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel} (Tessera #${activeTessera})`;
+        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel}`;
         quizzesContainer.innerHTML = "";
 
         dayData.quizzes.forEach((quiz, qIndex) => {
@@ -220,7 +212,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         player.points += 10;
                     }
 
-                    // Controlla se entrambi i quiz della giornata sono stati completati
                     const allDayAnswered = dayData.quizzes.every((_, idx) =>
                         player.answeredQuizzes.hasOwnProperty(`${dayData.id}_${idx}`)
                     );
@@ -242,7 +233,6 @@ document.addEventListener("DOMContentLoaded", () => {
             quizBlock.appendChild(feedbackBox);
             quizzesContainer.appendChild(quizBlock);
 
-            // Se questa tessera aveva già risposto a questo quiz, mostra subito l'esito bloccato
             if (alreadyAnswered) {
                 showFeedback(savedChoice);
             }
@@ -262,22 +252,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     resetBtn.addEventListener("click", () => {
-        if (confirm("Vuoi davvero azzerare tutta la classifica e i progressi salvati su questo dispositivo?")) {
+        if (confirm("Vuoi davvero azzerare tutta la classifica e i progressi salvati?")) {
             playersData = {};
-            activeTessera = "";
             localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(ACTIVE_USER_KEY);
-            activePlayerBanner.classList.add("hidden");
-            renderCalendar();
-            renderRanking();
+            exitApp();
         }
     });
 
+    // Se l'utente era già entrato in precedenza, riprende direttamente la sua sessione
     if (activeTessera && playersData[activeTessera]) {
-        activeTesseraLabel.textContent = `Tessera #${activeTessera}`;
-        activePlayerBanner.classList.remove("hidden");
+        enterApp(activeTessera);
     }
-
-    renderCalendar();
-    renderRanking();
 });
