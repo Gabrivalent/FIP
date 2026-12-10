@@ -1,12 +1,15 @@
 :root {
-    --bg-color: #16242f;
-    --card-bg: #b8292f;
-    --card-hover: #d3343b;
-    --card-completed: #2a6f4b;
-    --card-locked: #3a4752;
-    --gold: #f1c40f;
+    --bg-court: #18231c;
+    --parquet-line: rgba(217, 138, 60, 0.08);
+    --ball-orange: #d95d1e;
+    --ball-orange-hover: #ee6c29;
+    --ball-seam: #2b1408;
+    --xmas-green: #1f6b43;
+    --xmas-red: #b52b27;
+    --locked-bg: #2a332e;
+    --gold: #f4c430;
     --text-light: #fdfdfd;
-    --text-dark: #1e272e;
+    --text-dark: #1c221e;
     --modal-bg: #ffffff;
 }
 
@@ -18,10 +21,19 @@
 }
 
 body {
-    background-color: var(--bg-color);
+    background-color: var(--bg-court);
+    background-image: 
+        radial-gradient(circle at 50% 0%, rgba(217, 93, 30, 0.18), transparent 60%),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 48px,
+            var(--parquet-line) 48px,
+            var(--parquet-line) 50px
+        );
     color: var(--text-light);
     min-height: 100vh;
-    padding: 20px;
+    padding: 24px 16px 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -29,82 +41,138 @@ body {
 
 header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 32px;
+    max-width: 700px;
+}
+
+.badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--xmas-red), #8f1d1a);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 header h1 {
-    font-size: 2rem;
-    color: var(--gold);
+    font-size: 2.1rem;
+    color: var(--text-light);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     margin-bottom: 8px;
 }
 
 header p {
     font-size: 1rem;
-    opacity: 0.9;
-    margin-bottom: 15px;
+    color: #d5dfd9;
+    margin-bottom: 16px;
 }
 
 .secondary-btn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(244, 196, 48, 0.4);
     color: var(--text-light);
-    padding: 6px 14px;
-    border-radius: 6px;
+    padding: 7px 16px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 0.85rem;
-    transition: background 0.2s;
+    transition: all 0.2s;
 }
 
 .secondary-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(244, 196, 48, 0.15);
+    border-color: var(--gold);
 }
 
 .calendar-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 18px;
     width: 100%;
-    max-width: 900px;
+    max-width: 960px;
 }
 
 .day-box {
-    background-color: var(--card-bg);
+    background: linear-gradient(145deg, var(--ball-orange), #b84712);
     border: 2px solid var(--gold);
-    border-radius: 12px;
-    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    aspect-ratio: 16 / 10;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: 2rem;
-    font-weight: bold;
     color: var(--text-light);
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s, background-color 0.2s;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
     user-select: none;
     position: relative;
+    overflow: hidden;
+}
+
+.day-box::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    border-radius: 50%;
+    border: 2px solid rgba(43, 20, 8, 0.28);
+    pointer-events: none;
 }
 
 .day-box:hover:not(.locked) {
     transform: translateY(-4px);
-    background-color: var(--card-hover);
+    background: linear-gradient(145deg, var(--ball-orange-hover), #c94f16);
+    box-shadow: 0 10px 20px rgba(217, 93, 30, 0.35);
+}
+
+.day-number {
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1;
+    z-index: 1;
+}
+
+.day-month {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #ffe8b3;
+    margin-top: 4px;
+    z-index: 1;
+}
+
+.day-icon {
+    position: absolute;
+    top: 8px;
+    left: 11px;
+    font-size: 0.9rem;
+    opacity: 0.85;
 }
 
 .day-box.locked {
-    background-color: var(--card-locked);
-    border-color: #637381;
-    color: rgba(255, 255, 255, 0.45);
+    background: var(--locked-bg);
+    border-color: #4f5d55;
+    color: rgba(255, 255, 255, 0.4);
     cursor: not-allowed;
     box-shadow: none;
 }
 
+.day-box.locked .day-month {
+    color: rgba(255, 255, 255, 0.35);
+}
+
 .day-box.locked::after {
     content: "🔒";
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     position: absolute;
-    bottom: 8px;
-    right: 10px;
+    bottom: 9px;
+    right: 12px;
     opacity: 0.75;
 }
 
@@ -120,23 +188,29 @@ header p {
 }
 
 .day-box.completed {
-    background-color: var(--card-completed);
-    border-color: #a3e4d7;
+    background: linear-gradient(145deg, var(--xmas-green), #164f31);
+    border-color: #9be8be;
+}
+
+.day-box.completed .day-month {
+    color: #c2f5d9;
 }
 
 .day-box.completed::after {
-    content: "✓";
-    font-size: 0.9rem;
+    content: "🏀✓";
+    font-size: 0.85rem;
+    font-weight: bold;
     position: absolute;
     bottom: 8px;
-    right: 10px;
-    color: #a3e4d7;
+    right: 11px;
+    color: #9be8be;
 }
 
 .modal {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: rgba(10, 16, 12, 0.82);
+    backdrop-filter: blur(3px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -152,13 +226,14 @@ header p {
     background-color: var(--modal-bg);
     color: var(--text-dark);
     width: 100%;
-    max-width: 600px;
+    max-width: 620px;
     max-height: 90vh;
     overflow-y: auto;
-    border-radius: 14px;
+    border-radius: 20px;
+    border-top: 6px solid var(--ball-orange);
     padding: 24px;
     position: relative;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
 }
 
 .close-btn {
@@ -177,18 +252,19 @@ header p {
 }
 
 #modal-title {
-    color: var(--card-bg);
+    color: var(--ball-orange);
     margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #eee;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f0ece8;
+    font-size: 1.4rem;
 }
 
 .quiz-block {
-    background: #f8f9fa;
-    border: 1px solid #e1e4e8;
-    border-radius: 10px;
+    background: #faf8f6;
+    border: 1px solid #e6dfd8;
+    border-radius: 14px;
     padding: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .quiz-block:last-child {
@@ -196,9 +272,10 @@ header p {
 }
 
 .quiz-question {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 1.05rem;
     margin-bottom: 14px;
+    color: #1f2421;
 }
 
 .options-list {
@@ -209,18 +286,18 @@ header p {
 
 .option-btn {
     text-align: left;
-    padding: 10px 14px;
+    padding: 11px 15px;
     background: #ffffff;
-    border: 1px solid #ccd0d5;
-    border-radius: 8px;
+    border: 1.5px solid #d5cec7;
+    border-radius: 10px;
     font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.15s;
 }
 
 .option-btn:hover:not(:disabled) {
-    background: #eef2f7;
-    border-color: #99a3ad;
+    background: #fff5ee;
+    border-color: var(--ball-orange);
 }
 
 .option-btn:disabled {
@@ -242,10 +319,10 @@ header p {
 
 .feedback-box {
     margin-top: 14px;
-    padding: 12px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
     font-size: 0.92rem;
-    line-height: 1.4;
+    line-height: 1.45;
 }
 
 .feedback-box.success {
