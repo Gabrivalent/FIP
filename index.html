@@ -7,45 +7,54 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
-        <h1>Calendario del Basket Natalizio</h1>
-        <p>Inserisci il tuo numero di tessera, apri la casella e segna i 2 tiri liberi del quiz (10 pt ciascuno)!</p>
-        <button id="reset-btn" class="secondary-btn">Azzera progressi</button>
-    </header>
-
-    <main class="main-layout">
-        <section class="calendar-section">
-            <div id="calendar-grid" class="calendar-grid"></div>
-        </section>
-
-        <aside class="ranking-panel">
-            <h2>🏆 Classifica Tessere</h2>
-            <p class="ranking-subtitle">Ogni risposta esatta vale <strong>10 punti</strong></p>
-
-            <form id="tessera-form" class="tessera-form">
+    <!-- Schermata di Login iniziale -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
+            <h1>Calendario del Basket Natalizio</h1>
+            <p>Inserisci il tuo numero di tessera per entrare e rispondere ai quiz del giorno.</p>
+            <form id="login-form" class="login-form">
                 <input 
                     type="text" 
                     id="tessera-input" 
-                    placeholder="Es. 012345" 
+                    placeholder="Numero di tessera (es. 012345)" 
                     maxlength="20" 
                     required
+                    autocomplete="off"
                 >
-                <button type="submit" class="primary-btn">Entra / Seleziona</button>
+                <button type="submit" class="primary-btn">Entra nel Calendario</button>
             </form>
+        </div>
+    </div>
 
-            <div id="active-player-banner" class="active-player-banner hidden">
-                Stai giocando con tessera: <strong id="active-tessera-label"></strong>
+    <!-- Schermata principale del Calendario (nascosta finché non si fa login) -->
+    <div id="app-screen" class="app-screen hidden">
+        <header>
+            <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
+            <h1>Calendario del Basket Natalizio</h1>
+            <p>Tessera attiva: <strong id="header-tessera-label"></strong> • Ogni risposta esatta vale 10 punti!</p>
+            <div class="header-actions">
+                <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
+                <button id="reset-btn" class="secondary-btn">Azzera dati</button>
             </div>
+        </header>
 
-            <div class="ranking-list-container">
-                <ul id="ranking-list" class="ranking-list">
-                    <!-- Classifica generata da JS -->
-                </ul>
-            </div>
-        </aside>
-    </main>
+        <main class="main-layout">
+            <section class="calendar-section">
+                <div id="calendar-grid" class="calendar-grid"></div>
+            </section>
 
+            <aside class="ranking-panel">
+                <h2>🏆 Classifica</h2>
+                <p class="ranking-subtitle">10 punti per ogni canestro</p>
+                <div class="ranking-list-container">
+                    <ul id="ranking-list" class="ranking-list"></ul>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Modale Quiz -->
     <div id="quiz-modal" class="modal hidden">
         <div class="modal-content">
             <span id="close-modal" class="close-btn">&times;</span>
