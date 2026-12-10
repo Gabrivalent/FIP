@@ -8,26 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let completedDays = JSON.parse(localStorage.getItem("basketAdventCompleted")) || [];
 
+    // Tutte le caselle sbloccate temporaneamente per il test
     function isDayUnlocked(item) {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get("test") === "1") {
-            return true;
-        }
-
-        const now = new Date();
-        const currentMonth = now.getMonth() + 1;
-        const currentDay = now.getDate();
-
-        if (currentMonth === 12) {
-            return item.month === 12 && item.day <= currentDay;
-        }
-
-        if (currentMonth === 1) {
-            if (item.month === 12) return true;
-            if (item.month === 1) return item.day <= currentDay;
-        }
-
-        return false;
+        return true;
     }
 
     function renderCalendar() {
