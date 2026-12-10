@@ -33,6 +33,7 @@
     <!-- Schermata principale del Calendario -->
     <div id="app-screen" class="app-screen hidden">
         <div class="top-bar">
+            <button id="open-wrong-page-btn" class="secondary-btn">📊 Le più sbagliate</button>
             <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
         </div>
 
@@ -47,23 +48,31 @@
                 <div id="calendar-grid" class="calendar-grid"></div>
             </section>
 
-            <div class="side-panels">
-                <aside class="ranking-panel">
-                    <h2>🏆 Classifica</h2>
-                    <p class="ranking-subtitle">10 punti per ogni canestro</p>
-                    <div class="ranking-list-container">
-                        <ul id="ranking-list" class="ranking-list"></ul>
-                    </div>
-                </aside>
+            <aside class="ranking-panel">
+                <h2>🏆 Classifica</h2>
+                <p class="ranking-subtitle">10 punti per ogni canestro</p>
+                <div class="ranking-list-container">
+                    <ul id="ranking-list" class="ranking-list"></ul>
+                </div>
+            </aside>
+        </main>
+    </div>
 
-                <aside class="ranking-panel wrong-stats-panel">
-                    <h2>❌ Le più sbagliate</h2>
-                    <p class="ranking-subtitle">Domande con più errori dei partecipanti</p>
-                    <div class="ranking-list-container">
-                        <ul id="most-wrong-list" class="wrong-list"></ul>
-                    </div>
-                </aside>
-            </div>
+    <!-- Pagina dedicata a "Le più sbagliate" -->
+    <div id="wrong-screen" class="app-screen hidden">
+        <div class="top-bar">
+            <button id="back-to-calendar-btn" class="secondary-btn">← Torna al Calendario</button>
+            <button id="logout-btn-wrong" class="secondary-btn">Cambia tessera / Esci</button>
+        </div>
+
+        <header>
+            <div class="badge">📊 STATISTICHE QUIZ • 24 DIC - 6 GEN 🏀</div>
+            <h1>Le Domande Più Sbagliate</h1>
+            <p>Classifica delle domande con il maggior numero di errori tra tutti i partecipanti.</p>
+        </header>
+
+        <main class="wrong-page-container">
+            <ul id="most-wrong-list" class="wrong-list"></ul>
         </main>
     </div>
 
