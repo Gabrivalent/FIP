@@ -6,12 +6,18 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 document.addEventListener("DOMContentLoaded", () => {
     const loginScreen = document.getElementById("login-screen");
     const appScreen = document.getElementById("app-screen");
+    const wrongScreen = document.getElementById("wrong-screen");
+
     const loginForm = document.getElementById("login-form");
     const loginSubmitBtn = document.getElementById("login-submit-btn");
     const tesseraInput = document.getElementById("tessera-input");
     const loginError = document.getElementById("login-error");
     const headerTesseraLabel = document.getElementById("header-tessera-label");
+
+    const openWrongPageBtn = document.getElementById("open-wrong-page-btn");
+    const backToCalendarBtn = document.getElementById("back-to-calendar-btn");
     const logoutBtn = document.getElementById("logout-btn");
+    const logoutBtnWrong = document.getElementById("logout-btn-wrong");
 
     const calendarGrid = document.getElementById("calendar-grid");
     const quizModal = document.getElementById("quiz-modal");
@@ -45,7 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
         tesseraInput.classList.remove("input-error");
     }
 
-    // Valida che la tessera inizi con A0 seguito da esattamente 5 cifre
     function validateTessera(rawValue) {
         const clean = rawValue.trim().toUpperCase();
 
@@ -75,7 +80,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Carica o crea il profilo della tessera su Supabase
     async function fetchOrCreatePlayer(tessera) {
         const { data, error } = await supabaseClient
             .from("classifica_basket")
@@ -98,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
             };
         }
 
-        // Se la tessera non esiste ancora, la crea con 0 punti
         const newPlayer = {
             tessera: tessera,
             points: 0,
@@ -124,7 +127,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // Salva i progressi aggiornati su Supabase
     async function syncPlayerToCloud() {
         if (!currentPlayer) return;
 
@@ -143,7 +145,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Scarica classifica e risposte di tutti i partecipanti da Supabase
     async function loadDataFromCloud() {
         const { data, error } = await supabaseClient
             .from("classifica_basket")
@@ -156,6 +157,19 @@ document.addEventListener("DOMContentLoaded", () => {
             renderRanking();
             renderMostWrongQuizzes();
         }
+    }
+
+    function showCalendarView() {
+        loginScreen.classList.add("hidden");
+        wrongScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+    }
+
+    async function showWrongStatsView() {
+        loginScreen.classList.add("hidden");
+        appScreen.classList.add("hidden");
+        wrongScreen.classList.remove("hidden");
+        await loadDataFromCloud();
     }
 
     async function enterApp(rawTessera) {
@@ -184,8 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
 
         headerTesseraLabel.textContent = activeTessera;
-        loginScreen.classList.add("hidden");
-        appScreen.classList.remove("hidden");
+        showCalendarView();
 
         renderCalendar();
         await loadDataFromCloud();
@@ -198,6 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tesseraInput.value = "";
         clearLoginError();
         appScreen.classList.add("hidden");
+        wrongScreen.classList.add("hidden");
         loginScreen.classList.remove("hidden");
     }
 
@@ -206,9 +220,16 @@ document.addEventListener("DOMContentLoaded", () => {
         enterApp(tesseraInput.value);
     });
 
-    logoutBtn.addEventListener("click", () => {
-        exitApp();
+    openWrongPageBtn.addEventListener("click", () => {
+        showWrongStatsView();
     });
+
+    backToCalendarBtn.addEventListener("click", () => {
+        showCalendarView();
+    });
+
+    logoutBtn.addEventListener("click", exitApp);
+    logoutBtnWrong.addEventListener("click", exitApp);
 
     function renderRanking() {
         rankingList.innerHTML = "";
@@ -244,11 +265,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Calcola e mostra le domande più sbagliate tra tutti i giocatori
     function renderMostWrongQuizzes() {
         mostWrongList.innerHTML = "";
 
-        // Mappa rapida di tutti i quiz per chiave ("24-12_0")
         const quizLookup = {};
         adventData.forEach((dayItem) => {
             dayItem.quizzes.forEach((quiz, qIndex) => {
@@ -258,13 +277,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     question: quiz.question,
                     correctIndex: quiz.correctIndex,
                     correctAnswerText: quiz.options[quiz.correctIndex],
+                    explanation: quiz.explanation,
                     wrongCount: 0,
                     totalAttempts: 0
                 };
             });
         });
 
-        // Conta errori e tentativi totali su tutti i profili salvati
         allPlayersData.forEach((playerRow) => {
             const answers = playerRow.answered_quizzes || {};
             Object.entries(answers).forEach(([quizKey, chosenIndex]) => {
@@ -278,7 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-        // Filtra solo quelli con almeno 1 errore e ordina dal più sbagliato
         const wrongSorted = Object.values(quizLookup)
             .filter(item => item.wrongCount > 0)
             .sort((a, b) => {
@@ -288,8 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const rateB = b.wrongCount / b.totalAttempts;
                 const rateA = a.wrongCount / a.totalAttempts;
                 return rateB - rateA;
-            })
-            .slice(0, 5); // Mostra le prime 5 più sbagliate
+            });
 
         if (wrongSorted.length === 0) {
             const emptyLi = document.createElement("li");
@@ -299,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        wrongSorted.forEach((item) => {
+        wrongSorted.forEach((item, index) => {
             const li = document.createElement("li");
             li.classList.add("wrong-item");
 
@@ -308,15 +325,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const headerDiv = document.createElement("div");
             headerDiv.classList.add("wrong-item-header");
 
+            const leftGroup = document.createElement("div");
+            leftGroup.classList.add("wrong-rank-and-day");
+
+            const rankNum = document.createElement("span");
+            rankNum.classList.add("wrong-rank-num");
+            rankNum.textContent = index + 1;
+
             const dayTag = document.createElement("span");
             dayTag.classList.add("wrong-day-tag");
             dayTag.textContent = `${item.dayLabel} • Tiro ${item.tiroNumber}`;
 
+            leftGroup.appendChild(rankNum);
+            leftGroup.appendChild(dayTag);
+
             const badgeSpan = document.createElement("span");
             badgeSpan.classList.add("wrong-badge");
-            badgeSpan.textContent = `${item.wrongCount}/${item.totalAttempts} err (${errorPercent}%)`;
+            badgeSpan.textContent = `${item.wrongCount} errori su ${item.totalAttempts} (${errorPercent}%)`;
 
-            headerDiv.appendChild(dayTag);
+            headerDiv.appendChild(leftGroup);
             headerDiv.appendChild(badgeSpan);
 
             const qText = document.createElement("div");
@@ -325,11 +352,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const solText = document.createElement("div");
             solText.classList.add("wrong-solution-text");
-            solText.textContent = `✓ Soluzione: ${item.correctAnswerText}`;
+            solText.textContent = `✓ Soluzione corretta: ${item.correctAnswerText}`;
+
+            const expText = document.createElement("div");
+            expText.classList.add("wrong-explanation-text");
+            expText.textContent = item.explanation;
 
             li.appendChild(headerDiv);
             li.appendChild(qText);
             li.appendChild(solText);
+            li.appendChild(expText);
 
             mostWrongList.appendChild(li);
         });
@@ -480,7 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Riprende la sessione solo se la tessera salvata rispetta il formato A0 + 5 cifre
     if (activeTessera && TESSERA_REGEX.test(activeTessera)) {
         enterApp(activeTessera);
     } else if (activeTessera) {
