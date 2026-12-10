@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const loginForm = document.getElementById("login-form");
     const loginSubmitBtn = document.getElementById("login-submit-btn");
     const tesseraInput = document.getElementById("tessera-input");
+    const loginError = document.getElementById("login-error");
     const headerTesseraLabel = document.getElementById("header-tessera-label");
     const logoutBtn = document.getElementById("logout-btn");
 
@@ -20,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const rankingList = document.getElementById("ranking-list");
 
     const ACTIVE_USER_KEY = "basketAdventActiveTessera";
+    const TESSERA_REGEX = /^A0\d{5}$/;
 
     let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
     let currentPlayer = null;
@@ -29,6 +31,48 @@ document.addEventListener("DOMContentLoaded", () => {
     function isDayUnlocked(item) {
         return true;
     }
+
+    function showLoginError(message) {
+        loginError.textContent = message;
+        loginError.classList.remove("hidden");
+        tesseraInput.classList.add("input-error");
+    }
+
+    function clearLoginError() {
+        loginError.textContent = "";
+        loginError.classList.add("hidden");
+        tesseraInput.classList.remove("input-error");
+    }
+
+    // Valida che la tessera inizi con A0 seguito da esattamente 5 cifre
+    function validateTessera(rawValue) {
+        const clean = rawValue.trim().toUpperCase();
+
+        if (!clean) {
+            return { valid: false, error: "Inserisci il tuo numero di tessera (es. A012345)." };
+        }
+
+        if (!clean.startsWith("A0")) {
+            return { valid: false, error: "Il numero di tessera deve iniziare con A0 seguito da 5 cifre (es. A012345)." };
+        }
+
+        const digitsPart = clean.slice(2);
+        if (!/^\d+$/.test(digitsPart)) {
+            return { valid: false, error: "Dopo A0 puoi inserire solo numeri (5 cifre, es. A012345)." };
+        }
+
+        if (digitsPart.length !== 5) {
+            return { valid: false, error: "Dopo A0 devono esserci esattamente 5 cifre (es. A012345)." };
+        }
+
+        return { valid: true, value: clean };
+    }
+
+    tesseraInput.addEventListener("input", () => {
+        if (!loginError.classList.contains("hidden")) {
+            clearLoginError();
+        }
+    });
 
     // Carica o crea il profilo della tessera su Supabase
     async function fetchOrCreatePlayer(tessera) {
@@ -40,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) {
             console.error("Errore lettura tessera:", error);
-            alert("Errore di connessione al database. Verifica che la tabella 'classifica_basket' sia stata creata su Supabase.");
+            showLoginError("Errore di connessione al database. Riprova tra poco.");
             return null;
         }
 
@@ -67,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (insertError) {
             console.error("Errore creazione tessera:", insertError);
-            alert("Impossibile registrare la tessera su Supabase.");
+            showLoginError("Impossibile registrare la tessera su Supabase.");
             return null;
         }
 
@@ -112,9 +156,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function enterApp(tessera) {
-        const cleanTessera = tessera.trim().toUpperCase();
-        if (!cleanTessera) return;
+    async function enterApp(rawTessera) {
+        const check = validateTessera(rawTessera);
+        if (!check.valid) {
+            showLoginError(check.error);
+            tesseraInput.focus();
+            return;
+        }
+
+        clearLoginError();
+        const cleanTessera = check.value;
 
         loginSubmitBtn.disabled = true;
         loginSubmitBtn.textContent = "Accesso in corso...";
@@ -130,7 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentPlayer = player;
         localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
 
-        headerTesseraLabel.textContent = `#${activeTessera}`;
+        headerTesseraLabel.textContent = activeTessera;
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
 
@@ -143,6 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentPlayer = null;
         localStorage.removeItem(ACTIVE_USER_KEY);
         tesseraInput.value = "";
+        clearLoginError();
         appScreen.classList.add("hidden");
         loginScreen.classList.remove("hidden");
     }
@@ -174,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
             posSpan.textContent = index + 1;
 
             const nameSpan = document.createElement("span");
-            nameSpan.textContent = `Tessera #${row.tessera}`;
+            nameSpan.textContent = `Tessera ${row.tessera}`;
 
             leftDiv.appendChild(posSpan);
             leftDiv.appendChild(nameSpan);
@@ -335,8 +387,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Riprende la sessione se l'utente aveva già inserito la tessera
-    if (activeTessera) {
+    // Riprende la sessione solo se la tessera salvata rispetta il formato A0 + 5 cifre
+    if (activeTessera && TESSERA_REGEX.test(activeTessera)) {
         enterApp(activeTessera);
+    } else if (activeTessera) {
+        localStorage.removeItem(ACTIVE_USER_KEY);
     }
 });
