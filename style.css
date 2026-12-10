@@ -31,7 +31,7 @@ body {
     background-repeat: no-repeat;
     color: var(--text-light);
     min-height: 100vh;
-    padding: 24px 16px 40px;
+    padding: 20px 16px 40px;
 }
 
 .hidden {
@@ -40,7 +40,7 @@ body {
 
 /* Schermata di Login */
 .login-screen {
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh - 60px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -146,9 +146,17 @@ body {
     width: 100%;
 }
 
+.top-bar {
+    width: 100%;
+    max-width: 1240px;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
 header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 28px;
     max-width: 760px;
 }
 
@@ -177,28 +185,21 @@ header p {
     font-size: 1rem;
     color: #e6eee9;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-    margin-bottom: 16px;
 }
 
 header p strong {
     color: var(--gold);
 }
 
-.header-actions {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
 .secondary-btn {
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(20, 29, 23, 0.8);
+    backdrop-filter: blur(4px);
     border: 1px solid rgba(244, 196, 48, 0.5);
     color: var(--text-light);
-    padding: 7px 16px;
+    padding: 7px 14px;
     border-radius: 10px;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.83rem;
     transition: all 0.2s;
 }
 
@@ -207,17 +208,17 @@ header p strong {
     border-color: var(--gold);
 }
 
-/* Layout a due colonne: Calendario + Ranking a fianco */
+/* Layout a due colonne: Calendario + Colonna laterale */
 .main-layout {
     display: grid;
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: 1fr 330px;
     gap: 24px;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1240px;
     align-items: start;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 920px) {
     .main-layout {
         grid-template-columns: 1fr;
     }
@@ -341,7 +342,13 @@ header p strong {
     color: #9be8be;
 }
 
-/* Pannello Ranking Laterale (solo punteggio) */
+/* Colonna Pannelli Laterali */
+.side-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .ranking-panel {
     background: var(--panel-bg);
     backdrop-filter: blur(6px);
@@ -351,28 +358,37 @@ header p strong {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
+.wrong-stats-panel {
+    border-color: #e06c65;
+}
+
 .ranking-panel h2 {
     color: var(--gold);
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     margin-bottom: 4px;
     text-align: center;
+}
+
+.wrong-stats-panel h2 {
+    color: #ff9c96;
 }
 
 .ranking-subtitle {
     text-align: center;
     font-size: 0.84rem;
     color: #cfd9d3;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .ranking-list-container {
-    max-height: 440px;
+    max-height: 290px;
     overflow-y: auto;
 }
 
-.ranking-list {
+.ranking-list,
+.wrong-list {
     list-style: none;
     display: flex;
     flex-direction: column;
@@ -422,6 +438,63 @@ header p strong {
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 0.85rem;
+}
+
+/* Elementi lista domande più sbagliate */
+.wrong-item {
+    background: rgba(181, 43, 39, 0.18);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 0.88rem;
+    line-height: 1.38;
+}
+
+.wrong-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.wrong-day-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #ffe8b3;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.wrong-badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #ffd6d6;
+    background: rgba(181, 43, 39, 0.65);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.wrong-question-text {
+    color: #f5f7f6;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.wrong-solution-text {
+    font-size: 0.8rem;
+    color: #9be8be;
+}
+
+.empty-stats {
+    text-align: center;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 12px 6px;
 }
 
 /* Modale */
