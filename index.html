@@ -15,15 +15,16 @@
             <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
             <h1>Calendario del Basket Natalizio</h1>
             <p>Inserisci il tuo numero di tessera per entrare e rispondere ai quiz del giorno.</p>
-            <form id="login-form" class="login-form">
+            <form id="login-form" class="login-form" novalidate>
                 <input 
                     type="text" 
                     id="tessera-input" 
-                    placeholder="Numero di tessera (es. 012345)" 
-                    maxlength="20" 
+                    placeholder="Es. A012345" 
+                    maxlength="7" 
                     required
                     autocomplete="off"
                 >
+                <div id="login-error" class="login-error hidden"></div>
                 <button type="submit" id="login-submit-btn" class="primary-btn">Entra nel Calendario</button>
             </form>
         </div>
