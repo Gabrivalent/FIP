@@ -19,13 +19,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalTitle = document.getElementById("modal-title");
     const quizzesContainer = document.getElementById("quizzes-container");
     const rankingList = document.getElementById("ranking-list");
+    const mostWrongList = document.getElementById("most-wrong-list");
 
     const ACTIVE_USER_KEY = "basketAdventActiveTessera";
     const TESSERA_REGEX = /^A0\d{5}$/;
 
     let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
     let currentPlayer = null;
-    let allPlayersRanking = [];
+    let allPlayersData = [];
 
     // Tutte le caselle sbloccate temporaneamente per il test
     function isDayUnlocked(item) {
@@ -142,17 +143,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Scarica tutta la classifica ordinata dal punteggio più alto
-    async function loadRankingFromCloud() {
+    // Scarica classifica e risposte di tutti i partecipanti da Supabase
+    async function loadDataFromCloud() {
         const { data, error } = await supabaseClient
             .from("classifica_basket")
-            .select("tessera, points")
+            .select("tessera, points, answered_quizzes, updated_at")
             .order("points", { ascending: false })
             .order("updated_at", { ascending: true });
 
         if (!error && data) {
-            allPlayersRanking = data;
+            allPlayersData = data;
             renderRanking();
+            renderMostWrongQuizzes();
         }
     }
 
@@ -186,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         appScreen.classList.remove("hidden");
 
         renderCalendar();
-        await loadRankingFromCloud();
+        await loadDataFromCloud();
     }
 
     function exitApp() {
@@ -211,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderRanking() {
         rankingList.innerHTML = "";
 
-        allPlayersRanking.forEach((row, index) => {
+        allPlayersData.forEach((row, index) => {
             const li = document.createElement("li");
             li.classList.add("ranking-item");
             if (row.tessera === activeTessera) {
@@ -239,6 +241,97 @@ document.addEventListener("DOMContentLoaded", () => {
             li.appendChild(pointsSpan);
 
             rankingList.appendChild(li);
+        });
+    }
+
+    // Calcola e mostra le domande più sbagliate tra tutti i giocatori
+    function renderMostWrongQuizzes() {
+        mostWrongList.innerHTML = "";
+
+        // Mappa rapida di tutti i quiz per chiave ("24-12_0")
+        const quizLookup = {};
+        adventData.forEach((dayItem) => {
+            dayItem.quizzes.forEach((quiz, qIndex) => {
+                quizLookup[`${dayItem.id}_${qIndex}`] = {
+                    dayLabel: `${dayItem.day} ${dayItem.monthLabel}`,
+                    tiroNumber: qIndex + 1,
+                    question: quiz.question,
+                    correctIndex: quiz.correctIndex,
+                    correctAnswerText: quiz.options[quiz.correctIndex],
+                    wrongCount: 0,
+                    totalAttempts: 0
+                };
+            });
+        });
+
+        // Conta errori e tentativi totali su tutti i profili salvati
+        allPlayersData.forEach((playerRow) => {
+            const answers = playerRow.answered_quizzes || {};
+            Object.entries(answers).forEach(([quizKey, chosenIndex]) => {
+                const stat = quizLookup[quizKey];
+                if (stat) {
+                    stat.totalAttempts++;
+                    if (chosenIndex !== stat.correctIndex) {
+                        stat.wrongCount++;
+                    }
+                }
+            });
+        });
+
+        // Filtra solo quelli con almeno 1 errore e ordina dal più sbagliato
+        const wrongSorted = Object.values(quizLookup)
+            .filter(item => item.wrongCount > 0)
+            .sort((a, b) => {
+                if (b.wrongCount !== a.wrongCount) {
+                    return b.wrongCount - a.wrongCount;
+                }
+                const rateB = b.wrongCount / b.totalAttempts;
+                const rateA = a.wrongCount / a.totalAttempts;
+                return rateB - rateA;
+            })
+            .slice(0, 5); // Mostra le prime 5 più sbagliate
+
+        if (wrongSorted.length === 0) {
+            const emptyLi = document.createElement("li");
+            emptyLi.classList.add("empty-stats");
+            emptyLi.textContent = "Nessun errore registrato finora: solo percorsi netti!";
+            mostWrongList.appendChild(emptyLi);
+            return;
+        }
+
+        wrongSorted.forEach((item) => {
+            const li = document.createElement("li");
+            li.classList.add("wrong-item");
+
+            const errorPercent = Math.round((item.wrongCount / item.totalAttempts) * 100);
+
+            const headerDiv = document.createElement("div");
+            headerDiv.classList.add("wrong-item-header");
+
+            const dayTag = document.createElement("span");
+            dayTag.classList.add("wrong-day-tag");
+            dayTag.textContent = `${item.dayLabel} • Tiro ${item.tiroNumber}`;
+
+            const badgeSpan = document.createElement("span");
+            badgeSpan.classList.add("wrong-badge");
+            badgeSpan.textContent = `${item.wrongCount}/${item.totalAttempts} err (${errorPercent}%)`;
+
+            headerDiv.appendChild(dayTag);
+            headerDiv.appendChild(badgeSpan);
+
+            const qText = document.createElement("div");
+            qText.classList.add("wrong-question-text");
+            qText.textContent = item.question;
+
+            const solText = document.createElement("div");
+            solText.classList.add("wrong-solution-text");
+            solText.textContent = `✓ Soluzione: ${item.correctAnswerText}`;
+
+            li.appendChild(headerDiv);
+            li.appendChild(qText);
+            li.appendChild(solText);
+
+            mostWrongList.appendChild(li);
         });
     }
 
@@ -359,7 +452,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     renderCalendar();
 
                     await syncPlayerToCloud();
-                    await loadRankingFromCloud();
+                    await loadDataFromCloud();
                 });
 
                 optionsList.appendChild(btn);
