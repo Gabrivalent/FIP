@@ -1,59 +1,61 @@
 const adventData = [
     {
-        day: 1,
+        id: "24-12",
+        day: 24,
+        month: 12,
+        monthLabel: "Dicembre",
         quizzes: [
             {
-                question: "Domanda 1 del Giorno 1: Qual è la capitale della Finlandia, patria di Babbo Natale?",
-                options: ["Oslo", "Helsinki", "Stoccolma", "Copenaghen"],
-                correctIndex: 1,
-                explanation: "La risposta esatta è Helsinki. Rovaniemi, il villaggio ufficiale di Babbo Natale, si trova nella Lapponia finlandese."
-            },
-            {
-                question: "Domanda 2 del Giorno 1: Quante renne trainano la slitta di Babbo Natale (inclusa Rudolph)?",
-                options: ["6", "8", "9", "12"],
-                correctIndex: 2,
-                explanation: "Sono 9: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen e infine Rudolph dal naso rosso."
-            }
-        ]
-    },
-    {
-        day: 2,
-        quizzes: [
-            {
-                question: "Domanda 1 del Giorno 2: In quale paese è nata la tradizione dell'albero di Natale?",
-                options: ["Germania", "Stati Uniti", "Italia", "Inghilterra"],
+                question: "Quiz 1 (24 Dicembre): In attesa del testo definitivo",
+                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 0,
-                explanation: "La tradizione moderna dell'albero di Natale decorato nacque in Germania nel XVI secolo."
+                explanation: "Spiegazione della soluzione per il Quiz 1 del 24 Dicembre."
             },
             {
-                question: "Domanda 2 del Giorno 2: Quale dolce tipico natalizio italiano nasce a Milano?",
-                options: ["Pandoro", "Panettone", "Torrone", "Struffoli"],
+                question: "Quiz 2 (24 Dicembre): In attesa del testo definitivo",
+                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 1,
-                explanation: "Il Panettone è il dolce tipico della tradizione milanese, mentre il Pandoro è originario di Verona."
+                explanation: "Spiegazione della soluzione per il Quiz 2 del 24 Dicembre."
             }
         ]
     }
-    // I giorni dal 3 al 24 vengono generati automaticamente come segnaposto sotto se non li scrivi qui,
-    // oppure potrai incollare qui direttamente tutti i 24 oggetti completi.
 ];
 
-// Generatore automatico di segnaposto per i giorni mancanti fino al 24 (utile in fase di test)
-for (let d = adventData.length + 1; d <= 24; d++) {
+const scheduleDates = [
+    { day: 25, month: 12, monthLabel: "Dicembre" },
+    { day: 26, month: 12, monthLabel: "Dicembre" },
+    { day: 27, month: 12, monthLabel: "Dicembre" },
+    { day: 28, month: 12, monthLabel: "Dicembre" },
+    { day: 29, month: 12, monthLabel: "Dicembre" },
+    { day: 30, month: 12, monthLabel: "Dicembre" },
+    { day: 31, month: 12, monthLabel: "Dicembre" },
+    { day: 1, month: 1, monthLabel: "Gennaio" },
+    { day: 2, month: 1, monthLabel: "Gennaio" },
+    { day: 3, month: 1, monthLabel: "Gennaio" },
+    { day: 4, month: 1, monthLabel: "Gennaio" },
+    { day: 5, month: 1, monthLabel: "Gennaio" },
+    { day: 6, month: 1, monthLabel: "Gennaio" }
+];
+
+scheduleDates.forEach(({ day, month, monthLabel }) => {
     adventData.push({
-        day: d,
+        id: `${day}-${month}`,
+        day,
+        month,
+        monthLabel,
         quizzes: [
             {
-                question: `Quiz 1 del giorno ${d} (In attesa del testo definitivo)`,
+                question: `Quiz 1 (${day} ${monthLabel}): In attesa del testo definitivo`,
                 options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 0,
-                explanation: `Spiegazione della soluzione per il Quiz 1 del giorno ${d}.`
+                explanation: `Spiegazione della soluzione per il Quiz 1 del ${day} ${monthLabel}.`
             },
             {
-                question: `Quiz 2 del giorno ${d} (In attesa del testo definitivo)`,
+                question: `Quiz 2 (${day} ${monthLabel}): In attesa del testo definitivo`,
                 options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 1,
-                explanation: `Spiegazione della soluzione per il Quiz 2 del giorno ${d}.`
+                explanation: `Spiegazione della soluzione per il Quiz 2 del ${day} ${monthLabel}.`
             }
         ]
     });
-}
+});
