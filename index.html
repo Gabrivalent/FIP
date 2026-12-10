@@ -12,6 +12,7 @@
     <!-- Schermata di Login iniziale -->
     <div id="login-screen" class="login-screen">
         <div class="login-card">
+            <img src="logo.png" alt="Logo" class="login-logo" onerror="this.style.display='none'">
             <div class="badge">🏀 SPECIAL EDITION • 24 DIC - 6 GEN 🎄</div>
             <h1>Calendario del Basket Natalizio</h1>
             <p>Inserisci il tuo numero di tessera per entrare e rispondere ai quiz del giorno.</p>
@@ -33,8 +34,11 @@
     <!-- Schermata principale del Calendario -->
     <div id="app-screen" class="app-screen hidden">
         <div class="top-bar">
-            <button id="open-wrong-page-btn" class="secondary-btn">📊 Le più sbagliate</button>
-            <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
+            <img src="logo.png" alt="Logo" class="top-logo" onerror="this.style.display='none'">
+            <div class="top-bar-actions">
+                <button id="open-wrong-page-btn" class="secondary-btn">📊 Le più sbagliate</button>
+                <button id="logout-btn" class="secondary-btn">Cambia tessera / Esci</button>
+            </div>
         </div>
 
         <header>
@@ -61,8 +65,11 @@
     <!-- Pagina dedicata a "Le più sbagliate" -->
     <div id="wrong-screen" class="app-screen hidden">
         <div class="top-bar">
-            <button id="back-to-calendar-btn" class="secondary-btn">← Torna al Calendario</button>
-            <button id="logout-btn-wrong" class="secondary-btn">Cambia tessera / Esci</button>
+            <img src="logo.png" alt="Logo" class="top-logo" onerror="this.style.display='none'">
+            <div class="top-bar-actions">
+                <button id="back-to-calendar-btn" class="secondary-btn">← Torna al Calendario</button>
+                <button id="logout-btn-wrong" class="secondary-btn">Cambia tessera / Esci</button>
+            </div>
         </div>
 
         <header>
