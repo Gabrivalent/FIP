@@ -3,6 +3,7 @@
     --card-bg: #b8292f;
     --card-hover: #d3343b;
     --card-completed: #2a6f4b;
+    --card-locked: #3a4752;
     --gold: #f1c40f;
     --text-light: #fdfdfd;
     --text-dark: #1e272e;
@@ -58,7 +59,6 @@ header p {
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* Griglia del Calendario */
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -86,9 +86,37 @@ header p {
     position: relative;
 }
 
-.day-box:hover {
+.day-box:hover:not(.locked) {
     transform: translateY(-4px);
     background-color: var(--card-hover);
+}
+
+.day-box.locked {
+    background-color: var(--card-locked);
+    border-color: #637381;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.day-box.locked::after {
+    content: "🔒";
+    font-size: 0.95rem;
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    opacity: 0.75;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+}
+
+.day-box.shake {
+    animation: shake 0.3s ease-in-out;
 }
 
 .day-box.completed {
@@ -105,7 +133,6 @@ header p {
     color: #a3e4d7;
 }
 
-/* Modale */
 .modal {
     position: fixed;
     inset: 0;
@@ -156,7 +183,6 @@ header p {
     border-bottom: 2px solid #eee;
 }
 
-/* Singolo blocco Quiz */
 .quiz-block {
     background: #f8f9fa;
     border: 1px solid #e1e4e8;
@@ -214,7 +240,6 @@ header p {
     color: #721c24;
 }
 
-/* Box Spiegazione / Soluzione */
 .feedback-box {
     margin-top: 14px;
     padding: 12px;
