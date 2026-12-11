@@ -276,7 +276,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     tiroNumber: qIndex + 1,
                     question: quiz.question,
                     correctIndex: quiz.correctIndex,
-                    correctAnswerText: quiz.options[quiz.correctIndex],
                     wrongCount: 0,
                     totalAttempts: 0
                 };
@@ -338,15 +337,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const qText = document.createElement("div");
             qText.classList.add("wrong-question-text");
+            qText.style.marginBottom = "0";
             qText.textContent = item.question;
-
-            const solText = document.createElement("div");
-            solText.classList.add("wrong-solution-text");
-            solText.textContent = `Soluzione: ${item.correctAnswerText}`;
 
             li.appendChild(headerDiv);
             li.appendChild(qText);
-            li.appendChild(solText);
 
             mostWrongList.appendChild(li);
         });
