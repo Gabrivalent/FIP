@@ -512,12 +512,6 @@ header p strong {
 .wrong-question-text {
     color: #f5f7f6;
     font-weight: 600;
-    margin-bottom: 5px;
-}
-
-.wrong-solution-text {
-    font-size: 0.8rem;
-    color: #9be8be;
 }
 
 .empty-stats {
@@ -525,6 +519,20 @@ header p strong {
     font-size: 0.86rem;
     color: rgba(255, 255, 255, 0.55);
     padding: 12px 6px;
+}
+
+/* Disclaimer in fondo alla pagina */
+.site-disclaimer {
+    width: 100%;
+    max-width: 1240px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(230, 238, 233, 0.72);
+    line-height: 1.45;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
 /* Modale */
