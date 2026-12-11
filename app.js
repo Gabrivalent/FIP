@@ -32,9 +32,16 @@ document.addEventListener("DOMContentLoaded", () => {
     let allPlayersData = [];
     let isRankingExpanded = false;
 
-    // Tutte le caselle sbloccate temporaneamente per il test
+    // Simulazione data corrente: 27 Dicembre 2026
     function isDayUnlocked(item) {
-        return true;
+        const simulatedToday = new Date(2026, 11, 27); // Mese 11 = Dicembre
+        simulatedToday.setHours(0, 0, 0, 0);
+
+        const targetYear = item.month === 12 ? 2026 : 2027;
+        const boxDate = new Date(targetYear, item.month - 1, item.day);
+        boxDate.setHours(0, 0, 0, 0);
+
+        return boxDate <= simulatedToday;
     }
 
     function showLoginError(message) {
