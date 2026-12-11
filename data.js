@@ -1,27 +1,28 @@
 const adventData = [
     {
-        id: "24-12",
-        day: 24,
+        id: "23-12",
+        day: 23,
         month: 12,
         monthLabel: "Dicembre",
         quizzes: [
             {
-                question: "Quiz 1 (24 Dicembre): In attesa del testo definitivo",
+                question: "Quiz 1 (23 Dicembre): In attesa del testo definitivo",
                 options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 0,
-                explanation: "Spiegazione della soluzione per il Quiz 1 del 24 Dicembre."
+                explanation: "Spiegazione della soluzione per il Quiz 1 del 23 Dicembre."
             },
             {
-                question: "Quiz 2 (24 Dicembre): In attesa del testo definitivo",
+                question: "Quiz 2 (23 Dicembre): In attesa del testo definitivo",
                 options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
                 correctIndex: 1,
-                explanation: "Spiegazione della soluzione per il Quiz 2 del 24 Dicembre."
+                explanation: "Spiegazione della soluzione per il Quiz 2 del 23 Dicembre."
             }
         ]
     }
 ];
 
 const scheduleDates = [
+    { day: 24, month: 12, monthLabel: "Dicembre" },
     { day: 25, month: 12, monthLabel: "Dicembre" },
     { day: 26, month: 12, monthLabel: "Dicembre" },
     { day: 27, month: 12, monthLabel: "Dicembre" },
