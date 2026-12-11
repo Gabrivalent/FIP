@@ -6,25 +6,22 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 document.addEventListener("DOMContentLoaded", () => {
     const loginScreen = document.getElementById("login-screen");
     const appScreen = document.getElementById("app-screen");
-    const wrongScreen = document.getElementById("wrong-screen");
 
     const loginForm = document.getElementById("login-form");
     const loginSubmitBtn = document.getElementById("login-submit-btn");
     const tesseraInput = document.getElementById("tessera-input");
     const loginError = document.getElementById("login-error");
     const headerTesseraLabel = document.getElementById("header-tessera-label");
-
-    const openWrongPageBtn = document.getElementById("open-wrong-page-btn");
-    const backToCalendarBtn = document.getElementById("back-to-calendar-btn");
     const logoutBtn = document.getElementById("logout-btn");
-    const logoutBtnWrong = document.getElementById("logout-btn-wrong");
 
     const calendarGrid = document.getElementById("calendar-grid");
     const quizModal = document.getElementById("quiz-modal");
     const closeModalBtn = document.getElementById("close-modal");
     const modalTitle = document.getElementById("modal-title");
     const quizzesContainer = document.getElementById("quizzes-container");
+
     const rankingList = document.getElementById("ranking-list");
+    const toggleRankingBtn = document.getElementById("toggle-ranking-btn");
     const mostWrongList = document.getElementById("most-wrong-list");
 
     const ACTIVE_USER_KEY = "basketAdventActiveTessera";
@@ -33,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeTessera = localStorage.getItem(ACTIVE_USER_KEY) || "";
     let currentPlayer = null;
     let allPlayersData = [];
+    let isRankingExpanded = false;
 
     // Tutte le caselle sbloccate temporaneamente per il test
     function isDayUnlocked(item) {
@@ -159,19 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function showCalendarView() {
-        loginScreen.classList.add("hidden");
-        wrongScreen.classList.add("hidden");
-        appScreen.classList.remove("hidden");
-    }
-
-    async function showWrongStatsView() {
-        loginScreen.classList.add("hidden");
-        appScreen.classList.add("hidden");
-        wrongScreen.classList.remove("hidden");
-        await loadDataFromCloud();
-    }
-
     async function enterApp(rawTessera) {
         const check = validateTessera(rawTessera);
         if (!check.valid) {
@@ -198,7 +183,8 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem(ACTIVE_USER_KEY, activeTessera);
 
         headerTesseraLabel.textContent = activeTessera;
-        showCalendarView();
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
 
         renderCalendar();
         await loadDataFromCloud();
@@ -207,11 +193,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function exitApp() {
         activeTessera = "";
         currentPlayer = null;
+        isRankingExpanded = false;
         localStorage.removeItem(ACTIVE_USER_KEY);
         tesseraInput.value = "";
         clearLoginError();
         appScreen.classList.add("hidden");
-        wrongScreen.classList.add("hidden");
         loginScreen.classList.remove("hidden");
     }
 
@@ -220,26 +206,30 @@ document.addEventListener("DOMContentLoaded", () => {
         enterApp(tesseraInput.value);
     });
 
-    openWrongPageBtn.addEventListener("click", () => {
-        showWrongStatsView();
-    });
-
-    backToCalendarBtn.addEventListener("click", () => {
-        showCalendarView();
-    });
-
     logoutBtn.addEventListener("click", exitApp);
-    logoutBtnWrong.addEventListener("click", exitApp);
+
+    toggleRankingBtn.addEventListener("click", () => {
+        isRankingExpanded = !isRankingExpanded;
+        renderRanking();
+    });
 
     function renderRanking() {
         rankingList.innerHTML = "";
 
-        allPlayersData.forEach((row, index) => {
+        const visiblePlayers = isRankingExpanded
+            ? allPlayersData
+            : allPlayersData.slice(0, 5);
+
+        visiblePlayers.forEach((row, index) => {
             const li = document.createElement("li");
             li.classList.add("ranking-item");
             if (row.tessera === activeTessera) {
                 li.classList.add("active-user");
             }
+
+            const answers = row.answered_quizzes || {};
+            const totalTried = Object.keys(answers).length;
+            const correctCount = Math.floor((row.points || 0) / 10);
 
             const leftDiv = document.createElement("div");
             leftDiv.classList.add("ranking-left");
@@ -249,7 +239,8 @@ document.addEventListener("DOMContentLoaded", () => {
             posSpan.textContent = index + 1;
 
             const nameSpan = document.createElement("span");
-            nameSpan.textContent = `Tessera ${row.tessera}`;
+            nameSpan.classList.add("rank-name");
+            nameSpan.innerHTML = `${row.tessera} <span class="rank-accuracy">(${correctCount}/${totalTried})</span>`;
 
             leftDiv.appendChild(posSpan);
             leftDiv.appendChild(nameSpan);
@@ -263,6 +254,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             rankingList.appendChild(li);
         });
+
+        if (allPlayersData.length > 5) {
+            toggleRankingBtn.classList.remove("hidden");
+            toggleRankingBtn.textContent = isRankingExpanded
+                ? "Mostra solo Top 5"
+                : `Mostra tutti (${allPlayersData.length})`;
+        } else {
+            toggleRankingBtn.classList.add("hidden");
+        }
     }
 
     function renderMostWrongQuizzes() {
@@ -277,7 +277,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     question: quiz.question,
                     correctIndex: quiz.correctIndex,
                     correctAnswerText: quiz.options[quiz.correctIndex],
-                    explanation: quiz.explanation,
                     wrongCount: 0,
                     totalAttempts: 0
                 };
@@ -306,17 +305,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 const rateB = b.wrongCount / b.totalAttempts;
                 const rateA = a.wrongCount / a.totalAttempts;
                 return rateB - rateA;
-            });
+            })
+            .slice(0, 3);
 
         if (wrongSorted.length === 0) {
             const emptyLi = document.createElement("li");
             emptyLi.classList.add("empty-stats");
-            emptyLi.textContent = "Nessun errore registrato finora: solo percorsi netti!";
+            emptyLi.textContent = "Nessun errore registrato finora.";
             mostWrongList.appendChild(emptyLi);
             return;
         }
 
-        wrongSorted.forEach((item, index) => {
+        wrongSorted.forEach((item) => {
             const li = document.createElement("li");
             li.classList.add("wrong-item");
 
@@ -325,25 +325,15 @@ document.addEventListener("DOMContentLoaded", () => {
             const headerDiv = document.createElement("div");
             headerDiv.classList.add("wrong-item-header");
 
-            const leftGroup = document.createElement("div");
-            leftGroup.classList.add("wrong-rank-and-day");
-
-            const rankNum = document.createElement("span");
-            rankNum.classList.add("wrong-rank-num");
-            rankNum.textContent = index + 1;
-
             const dayTag = document.createElement("span");
             dayTag.classList.add("wrong-day-tag");
             dayTag.textContent = `${item.dayLabel} • Tiro ${item.tiroNumber}`;
 
-            leftGroup.appendChild(rankNum);
-            leftGroup.appendChild(dayTag);
-
             const badgeSpan = document.createElement("span");
             badgeSpan.classList.add("wrong-badge");
-            badgeSpan.textContent = `${item.wrongCount} errori su ${item.totalAttempts} (${errorPercent}%)`;
+            badgeSpan.textContent = `${item.wrongCount}/${item.totalAttempts} err (${errorPercent}%)`;
 
-            headerDiv.appendChild(leftGroup);
+            headerDiv.appendChild(dayTag);
             headerDiv.appendChild(badgeSpan);
 
             const qText = document.createElement("div");
@@ -352,16 +342,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const solText = document.createElement("div");
             solText.classList.add("wrong-solution-text");
-            solText.textContent = `✓ Soluzione corretta: ${item.correctAnswerText}`;
-
-            const expText = document.createElement("div");
-            expText.classList.add("wrong-explanation-text");
-            expText.textContent = item.explanation;
+            solText.textContent = `Soluzione: ${item.correctAnswerText}`;
 
             li.appendChild(headerDiv);
             li.appendChild(qText);
             li.appendChild(solText);
-            li.appendChild(expText);
 
             mostWrongList.appendChild(li);
         });
@@ -383,10 +368,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 box.classList.add("completed");
             }
 
-            const iconSpan = document.createElement("span");
-            iconSpan.classList.add("day-icon");
-            iconSpan.textContent = item.day === 25 || item.day === 6 ? "🎄" : "🏀";
-
             const numSpan = document.createElement("span");
             numSpan.classList.add("day-number");
             numSpan.textContent = item.day;
@@ -395,7 +376,6 @@ document.addEventListener("DOMContentLoaded", () => {
             monthSpan.classList.add("day-month");
             monthSpan.textContent = item.monthLabel;
 
-            box.appendChild(iconSpan);
             box.appendChild(numSpan);
             box.appendChild(monthSpan);
 
@@ -416,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function openDayModal(dayData) {
         if (!currentPlayer) return;
 
-        modalTitle.textContent = `🏀 ${dayData.day} ${dayData.monthLabel}`;
+        modalTitle.textContent = `${dayData.day} ${dayData.monthLabel}`;
         quizzesContainer.innerHTML = "";
 
         dayData.quizzes.forEach((quiz, qIndex) => {
