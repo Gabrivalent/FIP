@@ -59,14 +59,6 @@ body {
     box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
 }
 
-.login-logo {
-    max-height: 76px;
-    max-width: 180px;
-    object-fit: contain;
-    margin: 0 auto 14px;
-    display: block;
-}
-
 .login-card h1 {
     font-size: 1.85rem;
     margin-bottom: 10px;
@@ -146,7 +138,7 @@ body {
     transform: translateY(-2px);
 }
 
-/* Schermata Principale e Secondaria */
+/* Schermata Principale */
 .app-screen {
     display: flex;
     flex-direction: column;
@@ -156,29 +148,10 @@ body {
 
 .top-bar {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1240px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-}
-
-.top-logo {
-    height: 200px;
-    width: auto;
-    max-width: 500px;
-    object-fit: contain;
-    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
-}
-
-.top-bar-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-bottom: 10px;
 }
 
 header {
@@ -236,17 +209,17 @@ header p strong {
     border-color: var(--gold);
 }
 
-/* Layout a due colonne: Calendario + Ranking a fianco */
+/* Layout a due colonne: Calendario + Colonna laterale */
 .main-layout {
     display: grid;
-    grid-template-columns: 1fr 310px;
+    grid-template-columns: 1fr 340px;
     gap: 24px;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1240px;
     align-items: start;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 920px) {
     .main-layout {
         grid-template-columns: 1fr;
     }
@@ -294,28 +267,20 @@ header p strong {
 }
 
 .day-number {
-    font-size: 2rem;
+    font-size: 2.1rem;
     font-weight: 800;
     line-height: 1;
     z-index: 1;
 }
 
 .day-month {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: #ffe8b3;
-    margin-top: 4px;
+    margin-top: 5px;
     z-index: 1;
-}
-
-.day-icon {
-    position: absolute;
-    top: 8px;
-    left: 11px;
-    font-size: 0.9rem;
-    opacity: 0.85;
 }
 
 .day-box.locked {
@@ -329,15 +294,6 @@ header p strong {
 
 .day-box.locked .day-month {
     color: rgba(255, 255, 255, 0.4);
-}
-
-.day-box.locked::after {
-    content: "🔒";
-    font-size: 0.9rem;
-    position: absolute;
-    bottom: 9px;
-    right: 12px;
-    opacity: 0.75;
 }
 
 @keyframes shake {
@@ -360,17 +316,13 @@ header p strong {
     color: #c2f5d9;
 }
 
-.day-box.completed::after {
-    content: "🏀✓";
-    font-size: 0.85rem;
-    font-weight: bold;
-    position: absolute;
-    bottom: 8px;
-    right: 11px;
-    color: #9be8be;
+/* Colonna Pannelli Laterali */
+.side-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-/* Pannello Ranking Laterale */
 .ranking-panel {
     background: var(--panel-bg);
     backdrop-filter: blur(6px);
@@ -380,11 +332,19 @@ header p strong {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
+.wrong-stats-panel {
+    border-color: #e06c65;
+}
+
 .ranking-panel h2 {
     color: var(--gold);
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     margin-bottom: 4px;
     text-align: center;
+}
+
+.wrong-stats-panel h2 {
+    color: #ff9c96;
 }
 
 .ranking-subtitle {
@@ -396,12 +356,8 @@ header p strong {
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.ranking-list-container {
-    max-height: 440px;
-    overflow-y: auto;
-}
-
-.ranking-list {
+.ranking-list,
+.wrong-list {
     list-style: none;
     display: flex;
     flex-direction: column;
@@ -412,11 +368,12 @@ header p strong {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 12px;
     padding: 10px 12px;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
 }
 
 .ranking-item.active-user {
@@ -429,12 +386,14 @@ header p strong {
     align-items: center;
     gap: 8px;
     font-weight: 600;
+    min-width: 0;
 }
 
 .rank-pos {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+    flex-shrink: 0;
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -444,113 +403,102 @@ header p strong {
     color: var(--gold);
 }
 
+.rank-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rank-accuracy {
+    color: #b7c7be;
+    font-weight: 500;
+    font-size: 0.82rem;
+}
+
 .ranking-points {
+    flex-shrink: 0;
     font-weight: 800;
     color: var(--gold);
     background: rgba(0, 0, 0, 0.35);
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
 }
 
-/* Pagina dedicata "Le più sbagliate" */
-.wrong-page-container {
+.expand-btn {
     width: 100%;
-    max-width: 820px;
-    background: var(--panel-bg);
-    backdrop-filter: blur(6px);
-    border: 2px solid #e06c65;
-    border-radius: 22px;
-    padding: 24px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(244, 196, 48, 0.45);
+    color: var(--gold);
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
 }
 
-.wrong-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.expand-btn:hover {
+    background: rgba(244, 196, 48, 0.18);
+    border-color: var(--gold);
 }
 
+/* Elementi lista 3 più sbagliate */
 .wrong-item {
-    background: rgba(181, 43, 39, 0.2);
-    border: 1px solid rgba(255, 107, 107, 0.4);
-    border-radius: 14px;
-    padding: 16px;
-    line-height: 1.45;
+    background: rgba(181, 43, 39, 0.18);
+    border: 1px solid rgba(255, 107, 107, 0.35);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 0.86rem;
+    line-height: 1.38;
 }
 
 .wrong-item-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-}
-
-.wrong-rank-and-day {
-    display: flex;
-    align-items: center;
     gap: 8px;
-}
-
-.wrong-rank-num {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #b52b27;
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.82rem;
+    margin-bottom: 6px;
 }
 
 .wrong-day-tag {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: #ffe8b3;
     background: rgba(0, 0, 0, 0.35);
-    padding: 4px 10px;
-    border-radius: 8px;
+    padding: 3px 8px;
+    border-radius: 6px;
 }
 
 .wrong-badge {
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     font-weight: 800;
     color: #ffd6d6;
-    background: rgba(181, 43, 39, 0.75);
-    padding: 4px 11px;
+    background: rgba(181, 43, 39, 0.65);
+    padding: 3px 8px;
     border-radius: 999px;
+    white-space: nowrap;
 }
 
 .wrong-question-text {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.02rem;
-    margin-bottom: 8px;
+    color: #f5f7f6;
+    font-weight: 600;
+    margin-bottom: 5px;
 }
 
 .wrong-solution-text {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: #9be8be;
-    margin-bottom: 4px;
-}
-
-.wrong-explanation-text {
-    font-size: 0.86rem;
-    color: #d6e0da;
 }
 
 .empty-stats {
     text-align: center;
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.7);
-    padding: 28px 12px;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 12px 6px;
 }
 
 /* Modale */
