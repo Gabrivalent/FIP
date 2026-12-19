@@ -52,13 +52,13 @@ const adventData = [
         monthLabel: "Dicembre",
         quizzes: [
             {
-                question: "Il primo arbitro lancia la palla per il salto a due iniziale. Immediatamente dopo che la palla è legalmente toccata dal saltatore B1, B2 commette fallo antisportivo su A1. Dopo l’esecuzione dei 2 tiri liberi da parte di A1 e prima che venga effettuata la successiva rimessa, che direzione indicherà la freccia di possesso alternato?",
+                question: "Il primo arbitro lancia la palla per il salto a due iniziale. Immediatamente dopo che la palla è legalmente toccata dal saltatore B1, B2 commette fallo flagrante su A1. Dopo l’esecuzione dei 2 tiri liberi da parte di A1 e prima che venga effettuata la successiva rimessa, che direzione indicherà la freccia di possesso alternato?",
                 options: [
                     "A) Nessuna",
                     "B) Squadra A",
                     "C) Squadra B"
                 ],
-                correctIndex: 1,
+                correctIndex: 2,
                 explanation: "Riferimento: OBRI 12-8"
             },
             {
@@ -147,7 +147,7 @@ const adventData = [
         monthLabel: "Dicembre",
         quizzes: [
             {
-                question: "Durante un intervallo di gara 20 minuti, 2 minuti, 10 o 15 minuti tutti i componenti della squadra autorizzati a giocare sono considerati:",
+                question: "Durante un intervallo di gara (20 minuti, 10 minuti, 2 minuti), tutti i componenti della squadra autorizzati a giocare sono considerati:",
                 options: [
                     "A) Giocatori",
                     "B) Tesserati",
