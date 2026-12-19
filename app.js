@@ -326,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const dayTag = document.createElement("span");
             dayTag.classList.add("wrong-day-tag");
-            dayTag.textContent = `${item.dayLabel} • Tiro ${item.tiroNumber}`;
+            dayTag.textContent = `${item.dayLabel} • Domanda ${item.tiroNumber}`;
 
             const badgeSpan = document.createElement("span");
             badgeSpan.classList.add("wrong-badge");
@@ -404,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const questionEl = document.createElement("div");
             questionEl.classList.add("quiz-question");
-            questionEl.textContent = `Tiro ${qIndex + 1}: ${quiz.question}`;
+            questionEl.textContent = `Domanda ${qIndex + 1}: ${quiz.question}`;
             quizBlock.appendChild(questionEl);
 
             const optionsList = document.createElement("div");
