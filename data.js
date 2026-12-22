@@ -292,3 +292,130 @@ const adventData = [
                 correctIndex: 0,
                 explanation: "Riferimento: RT 4.4.2"
             },
+            {
+                question: "Il segnale dei 24 suona con la palla in aria su un tiro. La palla non tocca l’anello e B ne prende subito un controllo chiaro. Decisione?",
+                options: [
+                    "A) Violazione dei 24 secondi, rimessa per B",
+                    "B) Nessuna violazione, il gioco prosegue",
+                    "C) Possesso alternato",
+                    "D) Rimessa per A"
+                ],
+                correctIndex: 1,
+                explanation: "Se la squadra difensiva acquisisce immediatamente un controllo chiaro della palla, il segnale dei 24 secondi viene ignorato e il gioco prosegue."
+            }
+        ]
+    },
+    {
+        id: "3-1",
+        day: 3,
+        month: 1,
+        monthLabel: "Gennaio",
+        quizzes: [
+            {
+                question: "2:23 OT, la palla è in volo per un tiro a canestro di A7 quando suona il segnale acustico del cronometro dei 24”. La palla entra nel canestro. Squadra A richiede una sospensione. Tale richiesta verrà concessa?",
+                options: [
+                    "A) No",
+                    "B) Si"
+                ],
+                correctIndex: 0,
+                explanation: "Riferimento: OBRI 18/19-4"
+            },
+            {
+                question: "A ha il controllo di palla. La squadra B è in bonus. A1 e B1 commettono un doppio fallo. Come si riprende il gioco?",
+                options: [
+                    "A) 2 tiri liberi per B1 e rimessa A",
+                    "B) 2 tiri liberi per A1 e 1 tiro libero per B2, rimessa per possesso alternato",
+                    "C) Nessun tiro libero, rimessa per A",
+                    "D) Palla a due"
+                ],
+                correctIndex: 2,
+                explanation: "Sul doppio fallo le sanzioni si elidono (nessun tiro libero) e il gioco riprende con una rimessa per la squadra A che aveva il controllo della palla."
+            }
+        ]
+    },
+    {
+        id: "4-1",
+        day: 4,
+        month: 1,
+        monthLabel: "Gennaio",
+        quizzes: [
+            {
+                question: "Con 3:17 residui sul cronometro di gara, durante una rimessa per possesso alternato per la squadra A, A19, incaricato della rimessa, commette violazione di 5”. La freccia dovrà essere girata al primo controllo di palla viva. È procedura corretta?",
+                options: [
+                    "A) Si",
+                    "B) No"
+                ],
+                correctIndex: 1,
+                explanation: "Riferimento: OBRI 12-25"
+            },
+            {
+                question: "B1 commette un fallo su A1 nel secondo quarto. Questo è il quinto fallo della squadra B nel quarto. Alla squadra A viene assegnata erroneamente una rimessa. Immediatamente dopo, A2 palleggia e realizza. Come prosegue il gioco?",
+                options: [
+                    "A) Canestro valido ed errore ignorato",
+                    "B) Canestro valido e fallo tecnico alla panchina A",
+                    "C) Canestro non valido e si fanno tirare i liberi ad A1",
+                    "D) Canestro non valido e si riprende il gioco con la regola del possesso alternato"
+                ],
+                correctIndex: 0,
+                explanation: "Riferimento: OBRI 45-9"
+            }
+        ]
+    },
+    {
+        id: "5-1",
+        day: 5,
+        month: 1,
+        monthLabel: "Gennaio",
+        quizzes: [
+            {
+                question: "A3 è in palleggio nella sua zona di attacco quando viene sanzionato un doppio fallo a B7 e A10, a seguito del quale viene espulso Coach B. Come riprenderà il gioco?",
+                options: [
+                    "A) 2TL per A10, 2 TL per B7, rimessa A nel punto più vicino a dove è stata commessa la violazione",
+                    "B) 2TL per A, rimessa per A opposta alle panchine",
+                    "C) 2TL per A10, 2 TL per B7, rimessa per possesso alternato"
+                ],
+                correctIndex: 1,
+                explanation: "Riferimento: RT 35.2"
+            },
+            {
+                question: "L’allenatore di B ha già due falli tecnici “B” per il comportamento della panchina. Ne arriva un terzo “B”. Cosa succede?",
+                options: [
+                    "A) Nulla, servono due tecnici “C”",
+                    "B) L’allenatore viene espulso",
+                    "C) Viene espulso il primo assistente",
+                    "D) Si concede un tiro libero in più"
+                ],
+                correctIndex: 1,
+                explanation: "Un allenatore viene espulso quando gli vengono sanzionati 3 falli tecnici di tipo \"B\" (o 2 \"C\", o 1 \"C\" e 2 \"B\")."
+            }
+        ]
+    },
+    {
+        id: "6-1",
+        day: 6,
+        month: 1,
+        monthLabel: "Gennaio",
+        quizzes: [
+            {
+                question: "Una richiesta di sospensione può essere annullata solamente prima che venga azionato il segnale acustico del cronometrista. È definizione corretta?",
+                options: [
+                    "A) Si",
+                    "B) No"
+                ],
+                correctIndex: 0,
+                explanation: "Riferimento: RT 18.3.2"
+            },
+            {
+                question: "Come viene scritto a referto un fallo tecnico di categoria 2?",
+                options: [
+                    "A) T",
+                    "B) T2",
+                    "C) T cerchiato",
+                    "D) TT"
+                ],
+                correctIndex: 0,
+                explanation: "Riferimento: OBRI B.8.6.3"
+            }
+        ]
+    }
+];
