@@ -293,7 +293,7 @@ const adventData = [
                 explanation: "Riferimento: RT 4.4.2"
             },
             {
-                question: "Il segnale dei 24 suona con la palla in aria su un tiro. La palla non tocca l’anello e B ne prende subito un controllo chiaro. Decisione?",
+                question: "Il segnale dei 24 suona con la palla in aria su un tiro di A. La palla non tocca l’anello e B ne prende subito un controllo chiaro. Decisione?",
                 options: [
                     "A) Violazione dei 24 secondi, rimessa per B",
                     "B) Nessuna violazione, il gioco prosegue",
