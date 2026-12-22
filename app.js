@@ -32,16 +32,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let allPlayersData = [];
     let isRankingExpanded = false;
 
-    // Sblocco automatico in base alla data reale (dal 23 Dicembre 2026 al 6 Gennaio 2027)
+    // Tutte le caselle sbloccate per il test
     function isDayUnlocked(item) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const targetYear = item.month === 12 ? 2026 : 2027;
-        const boxDate = new Date(targetYear, item.month - 1, item.day);
-        boxDate.setHours(0, 0, 0, 0);
-
-        return boxDate <= today;
+        return true;
     }
 
     function showLoginError(message) {
@@ -333,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const dayTag = document.createElement("span");
             dayTag.classList.add("wrong-day-tag");
-            dayTag.textContent = item.dayLabel;
+            dayTag.textContent = `${item.dayLabel} • Domanda ${item.tiroNumber}`;
 
             const badgeSpan = document.createElement("span");
             badgeSpan.classList.add("wrong-badge");
@@ -411,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const questionEl = document.createElement("div");
             questionEl.classList.add("quiz-question");
-            questionEl.textContent = quiz.question;
+            questionEl.textContent = `Domanda ${qIndex + 1}: ${quiz.question}`;
             quizBlock.appendChild(questionEl);
 
             const optionsList = document.createElement("div");
