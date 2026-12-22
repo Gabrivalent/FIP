@@ -15,10 +15,15 @@ const adventData = [
                 explanation: "Riferimento: RT 10.2"
             },
             {
-                question: "Quiz 2 (23 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
+                question: "Due minuti prima dell'inizio della gara, A1 è sanzionato con un fallo tecnico di qualsiasi categoria. Come prosegue il gioco?",
+                options: [
+                    "A) 1 TL per Bx e la gara inizierà con salto a due",
+                    "B) 1 TL per Bx e la gara inizierà con rimessa a metà campo per sq A",
+                    "C) Non si possono dare falli tecnici prima di una gara",
+                    "D) 1 TL per Bx e B1 al coach. La gara inizierà con salto a due"
+                ],
                 correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                explanation: "Riferimento: OBRI 12-2"
             }
         ]
     },
@@ -38,10 +43,15 @@ const adventData = [
                 explanation: "Riferimento: RT 17.2.6"
             },
             {
-                question: "Quiz 2 (24 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "La gara può iniziare se una squadra non ha 5 giocatori in campo pronti a giocare?",
+                options: [
+                    "A) Sì, con almeno 4 giocatori",
+                    "B) No, ciascuna squadra deve avere 5 giocatori pronti",
+                    "C) Sì, se l’altra squadra è d’accordo",
+                    "D) Sì, ma la squadra perde un timeout."
+                ],
+                correctIndex: 1,
+                explanation: "Una gara non può iniziare se una delle due squadre non è sul terreno di gioco con 5 giocatori pronti a giocare."
             }
         ]
     },
@@ -62,10 +72,13 @@ const adventData = [
                 explanation: "Riferimento: OBRI 12-8"
             },
             {
-                question: "Quiz 2 (25 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Un'opportunità di sostituzione è appena terminata quando il sostituto A6 corre al tavolo degli ufficiali di campo, richiedendo ad alta voce una sostituzione. Il cronometrista agisce azionando erroneamente il segnale acustico. L'arbitro ignora il segnale acustico e non autorizza la sostituzione. È procedura corretta?",
+                options: [
+                    "A) No",
+                    "B) Si"
+                ],
+                correctIndex: 1,
+                explanation: "Riferimento: OBRI 18/19-8"
             }
         ]
     },
@@ -85,10 +98,15 @@ const adventData = [
                 explanation: "Riferimento: RT 33.3"
             },
             {
-                question: "Quiz 2 (26 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Quando si applica la regola dei 3 secondi?",
+                options: [
+                    "A) Sempre, con palla viva",
+                    "B) Quando la squadra controlla una palla viva in zona d’attacco e il cronometro di gara è in funzione",
+                    "C) Solo durante i tiri liberi",
+                    "D) Solo quando il cronometro dei 24 secondi è in funzione"
+                ],
+                correctIndex: 1,
+                explanation: "La regola dei 3 secondi si applica quando una squadra controlla una palla viva nella propria zona d'attacco e il cronometro di gara è in funzione."
             }
         ]
     },
@@ -110,10 +128,13 @@ const adventData = [
                 explanation: "Riferimento: RT 42.5"
             },
             {
-                question: "Quiz 2 (27 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "A1, incaricato della rimessa in zona di difesa, passa la palla ad A2. B1 salta, dalla propria zona di attacco e prende la palla mentre è in aria. Prima di ritornare sul terreno di gioco, in zona di difesa, B1 passa la palla a B2, in zona di difesa.",
+                options: [
+                    "A) Azione legale",
+                    "B) RPZD"
+                ],
+                correctIndex: 1,
+                explanation: "Riferimento: OBRI 30-5"
             }
         ]
     },
@@ -133,10 +154,15 @@ const adventData = [
                 explanation: "Riferimento: OBRI 36-12"
             },
             {
-                question: "Quiz 2 (28 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Un giocatore con la palla è strettamente marcato quando un avversario è in posizione di difesa attiva a non più di…",
+                options: [
+                    "A) 50 cm",
+                    "B) 1 metro",
+                    "C) 1,25 metri",
+                    "D) 2 metri"
+                ],
+                correctIndex: 1,
+                explanation: "Un giocatore con la palla è strettamente marcato quando un avversario si trova in posizione legale di difesa attiva a non più di 1 metro di distanza."
             }
         ]
     },
@@ -157,10 +183,13 @@ const adventData = [
                 explanation: "Riferimento: RT 4.1.4"
             },
             {
-                question: "Quiz 2 (29 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
+                question: "A1 e A2 sono, con entrambi i piedi, nella loro zona di attacco, vicino alla linea centrale. A1 effettua un passaggio schiacciato ad A2. Durante il passaggio, la palla tocca la zona di difesa della squadra A, dopodiché la palla tocca A2, in zona di attacco.",
+                options: [
+                    "A) RPZD",
+                    "B) Azione legale"
+                ],
                 correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                explanation: "Riferimento: OBRI 30-8"
             }
         ]
     },
@@ -180,10 +209,15 @@ const adventData = [
                 explanation: "Riferimento: OBRI 5-3"
             },
             {
-                question: "Quiz 2 (30 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Il segnale dei 24 secondi suona mentre la palla di un tiro è in aria. La palla entra nel canestro. Decisione?",
+                options: [
+                    "A) Violazione dei 24 secondi",
+                    "B) Canestro valido",
+                    "C) Canestro valido solo se da 3 punti",
+                    "D) Possesso alternato"
+                ],
+                correctIndex: 1,
+                explanation: "Se la palla ha lasciato le mani del tiratore prima del segnale dei 24 secondi ed entra nel canestro, il canestro è valido."
             }
         ]
     },
@@ -203,10 +237,15 @@ const adventData = [
                 explanation: "Riferimento: OBRI 17-33"
             },
             {
-                question: "Quiz 2 (31 Dicembre): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Quanto misura il raggio del semicerchio di no-sfondamento?",
+                options: [
+                    "A) 1 metro",
+                    "B) 1,25 metri",
+                    "C) 1,50 metri",
+                    "D) 1,80 metri"
+                ],
+                correctIndex: 1,
+                explanation: "Riferimento: RT 2.5.7"
             }
         ]
     },
@@ -226,10 +265,15 @@ const adventData = [
                 explanation: "Riferimento: RT 33.10"
             },
             {
-                question: "Quiz 2 (1 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
+                question: "Dopo l’ultimo tiro libero di A1, la palla rimbalza sull'anello. B1 prova ad allontanare la palla, ma questa entra nel canestro. Come si prosegue?",
+                options: [
+                    "A) 1 punto sq A",
+                    "B) 2 punti sq A",
+                    "C) 2 punti al capitano sq A",
+                    "D) 1 punto al capitano sq A"
+                ],
+                correctIndex: 2,
+                explanation: "Riferimento: OBRI 31-6"
             }
         ]
     },
@@ -248,105 +292,3 @@ const adventData = [
                 correctIndex: 0,
                 explanation: "Riferimento: RT 4.4.2"
             },
-            {
-                question: "Quiz 2 (2 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
-            }
-        ]
-    },
-    {
-        id: "3-1",
-        day: 3,
-        month: 1,
-        monthLabel: "Gennaio",
-        quizzes: [
-            {
-                question: "2:23 OT, la palla è in volo per un tiro a canestro di A7 quando suona il segnale acustico del cronometro dei 24”. La palla entra nel canestro. Squadra A richiede una sospensione. Tale richiesta verrà concessa?",
-                options: [
-                    "A) No",
-                    "B) Si"
-                ],
-                correctIndex: 0,
-                explanation: "Riferimento: OBRI 18/19-4"
-            },
-            {
-                question: "Quiz 2 (3 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
-            }
-        ]
-    },
-    {
-        id: "4-1",
-        day: 4,
-        month: 1,
-        monthLabel: "Gennaio",
-        quizzes: [
-            {
-                question: "Con 3:17 residui sul cronometro di gara, durante una rimessa per possesso alternato per la squadra A, A19, incaricato della rimessa, commette violazione di 5”. La freccia dovrà essere girata al primo controllo di palla viva. È procedura corretta?",
-                options: [
-                    "A) Si",
-                    "B) No"
-                ],
-                correctIndex: 1,
-                explanation: "Riferimento: OBRI 12-25"
-            },
-            {
-                question: "Quiz 2 (4 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
-            }
-        ]
-    },
-    {
-        id: "5-1",
-        day: 5,
-        month: 1,
-        monthLabel: "Gennaio",
-        quizzes: [
-            {
-                question: "A3 è in palleggio nella sua zona di attacco quando viene sanzionato un doppio fallo a B7 e A10, a seguito del quale viene espulso Coach B. Come riprenderà il gioco?",
-                options: [
-                    "A) 2TL per A10, 2 TL per B7, rimessa A nel punto più vicino a dove è stata commessa la violazione",
-                    "B) 2TL per A, rimessa per A opposta alle panchine",
-                    "C) 2TL per A10, 2 TL per B7, rimessa per possesso alternato"
-                ],
-                correctIndex: 1,
-                explanation: "Riferimento: RT 35.2"
-            },
-            {
-                question: "Quiz 2 (5 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
-            }
-        ]
-    },
-    {
-        id: "6-1",
-        day: 6,
-        month: 1,
-        monthLabel: "Gennaio",
-        quizzes: [
-            {
-                question: "Una richiesta di sospensione può essere annullata solamente prima che venga azionato il segnale acustico del cronometrista. È definizione corretta?",
-                options: [
-                    "A) Si",
-                    "B) No"
-                ],
-                correctIndex: 0,
-                explanation: "Riferimento: RT 18.3.2"
-            },
-            {
-                question: "Quiz 2 (6 Gennaio): In attesa del testo definitivo",
-                options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
-                correctIndex: 0,
-                explanation: "Spiegazione in attesa."
-            }
-        ]
-    }
-];
