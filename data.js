@@ -40,7 +40,7 @@ const adventData = [
                     "B) No"
                 ],
                 correctIndex: 0,
-                explanation: "Riferimento: RT 17.2.6"
+                explanation: "Riferimento: OBRI 17-46"
             },
             {
                 question: "La gara può iniziare se una squadra non ha 5 giocatori in campo pronti a giocare?",
